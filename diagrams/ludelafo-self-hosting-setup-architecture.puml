@@ -31,7 +31,7 @@ nwdiag {
   ' Infrastructure
   internet [shape = cloud,  description = "<$public_cloud>, **Internet**"]
 
-  router [address = "<External IP>, :25565, :22000-22001/tcp+udp, :51820/udp, :52570/tcp+udp", description = "<$router>, **Yallo Fiber Box 2**, yallo.m3w.ch"]
+  router [address = "<External IP>, :25565, :22000-22001/tcp+udp, :51820/udp, :52570/tcp+udp", description = "<$router>, **yallo Fiber Box 2**, yallo.m3w.ch"]
 
   ' Users
   alpine [description = "<$user>, **alpine**, doas"]

@@ -2,8 +2,8 @@ name: m3w.ch GitHub Actions Workflow
 
 on:
   push:
-    branches:
-      - main
+    # branches:
+    #   - main
 
 permissions:
   contents: read

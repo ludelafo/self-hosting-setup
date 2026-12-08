@@ -1,4 +1,5 @@
 ---
+icon: lucide/rocket
 comments: true
 ---
 
@@ -12,8 +13,14 @@ I have been self-hosting my own services for quite some time now. My first
 self-hosting experience began around 2010, hosting a Minecraft server on my own
 computer.
 
-Since then, I have self-hosted a variety of services and learned a lot along the
-way. This repository is where I document my setup and the reasoning behind it.
+Shortly after, I have plugged an external hard drive to my router and set up a
+simple file server to access files from my Kodi media center running on a
+Raspberry Pi 2.
+
+Since then, I've hosted various services myself (ranging from OpenMediaVault to
+Proxmox) and I've learned a great deal along the way. But I have also
+experimented many things and made many mistakes. I use this repository to
+document my configuration and the reasoning behind it.
 
 I have no pretension of being an expert in self-hosting, and many of my choices
 are personal and subjective. I share them in the hope that they inspire others
@@ -39,7 +46,7 @@ My main objectives are:
   maintain.
 - **Scalability**: add new services easily as my needs grow.
 
-## My current and target setups
+## Two setups for two purposes
 
 I describe my setup in two versions: the one I run today, and the one I am
 working towards.
@@ -53,9 +60,9 @@ a playground where I explore new ideas, features and configurations before
 deciding what is worth keeping. Each of its pages explains what would change
 from the simple setup and why.
 
-- **[Simple setup](simple/index.md)**: what I run today. One machine and the
-  essentials, kept simple on purpose.
-- **[Advanced setup](advanced/index.md)**: where I am heading. More hosts,
+- **[Simple setup](simple-setup/index.md)**: what I run today. One machine and
+  the essentials, kept simple on purpose.
+- **[Advanced setup](advanced-setup/index.md)**: where I am heading. More hosts,
   virtualization and automation, explored step by step.
 
 !!! warning "Inspiration, not instructions"

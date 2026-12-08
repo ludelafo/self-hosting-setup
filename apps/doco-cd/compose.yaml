@@ -9,7 +9,7 @@ services:
     # Setting a container name prevents the `scale_out` self-update strategy (two
     # containers cannot share a name): `auto` uses `applier` instead, with a short
     # interruption of Doco-CD (not of the deployed services) while it restarts.
-    # https://doco.cd/latest/Advanced/Self-Updating/
+    # https://doco.cd/latest/advanced-setup/Self-Updating/
     container_name: ${DOCO_CD_CONTAINER_NAME}
     image: ghcr.io/kimdre/doco-cd:0.139.0@sha256:a897235a813f0d5cc9324d06724a1e2dea0bede9e3e149dac7702207449df7c4
     restart: unless-stopped

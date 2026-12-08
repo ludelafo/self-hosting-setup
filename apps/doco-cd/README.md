@@ -267,8 +267,8 @@ deployed until `main` moves on:
 
 - [doco-cd](https://doco.cd)
 - [doco-cd - Migrating from Docker Compose](https://doco.cd/latest/Migrating-from-Docker-Compose/)
-- [doco-cd - Encryption with SOPS](https://doco.cd/latest/Advanced/Encryption/)
-- [doco-cd - Self-updating](https://doco.cd/latest/Advanced/Self-Updating/)
+- [doco-cd - Encryption with SOPS](https://doco.cd/latest/advanced-setup/Encryption/)
+- [doco-cd - Self-updating](https://doco.cd/latest/advanced-setup/Self-Updating/)
 - [doco-cd - REST API](https://doco.cd/latest/Endpoints/REST-API/)
 - [SOPS](https://getsops.io)
 - [age](https://age-encryption.org)
