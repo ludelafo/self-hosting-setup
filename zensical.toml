@@ -14,65 +14,63 @@ docs_dir = "docs"
 
 nav = [
   { "History and objectives" = "index.md" },
-  { "Simple" = [
-    "simple/index.md",
+  { "Simple setup" = [
+    "simple-setup/index.md",
     { "Hardware" = [
-      "simple/01-hardware/index.md",
-      "simple/01-hardware/01-servers.md",
-      "simple/01-hardware/02-network.md",
+      "simple-setup/01-hardware/01-servers.md",
+      "simple-setup/01-hardware/02-storage.md",
+      "simple-setup/01-hardware/03-network.md",
     ] },
     { "Software" = [
-      "simple/02-software/index.md",
-      "simple/02-software/01-operating-system.md",
-      "simple/02-software/02-containerization.md",
-      "simple/02-software/03-configuration-management.md",
+      "simple-setup/02-software/01-bios-uefi.md",
+      "simple-setup/02-software/02-operating-systems.md",
+      "simple-setup/02-software/03-containerization.md",
+      "simple-setup/02-software/04-configuration-management.md",
     ] },
     { "Services" = [
-      "simple/03-services/index.md",
-      "simple/03-services/01-reverse-proxy.md",
-      "simple/03-services/02-dns.md",
-      "simple/03-services/03-remote-access.md",
+      "simple-setup/03-services/01-reverse-proxy.md",
+      "simple-setup/03-services/02-dns.md",
+      "simple-setup/03-services/03-remote-access.md",
     ] },
     { "Managing the setup" = [
-      "simple/04-managing-the-setup/index.md",
-      "simple/04-managing-the-setup/01-updates.md",
-      "simple/04-managing-the-setup/02-monitoring.md",
-      "simple/04-managing-the-setup/03-backups.md",
-      "simple/04-managing-the-setup/04-logging.md",
+      "simple-setup/04-managing-the-setup/01-updates.md",
+      "simple-setup/04-managing-the-setup/02-monitoring.md",
+      "simple-setup/04-managing-the-setup/03-backups.md",
+      "simple-setup/04-managing-the-setup/04-logging.md",
     ] },
-    "simple/05-going-further.md",
+    "simple-setup/05-going-further.md",
   ] },
-  { "Advanced" = [
-    "advanced/index.md",
+  { "Advanced setup" = [
+    "advanced-setup/index.md",
     { "Hardware" = [
-      "advanced/01-hardware/index.md",
-      "advanced/01-hardware/01-servers.md",
-      "advanced/01-hardware/02-network.md",
+      "advanced-setup/01-hardware/index.md",
+      "advanced-setup/01-hardware/01-servers.md",
+      "advanced-setup/01-hardware/02-network.md",
     ] },
     { "Software" = [
-      "advanced/02-software/index.md",
-      "advanced/02-software/01-hypervisor.md",
-      "advanced/02-software/02-virtual-machines.md",
-      "advanced/02-software/03-containerization.md",
-      "advanced/02-software/04-configuration-management.md",
+      "advanced-setup/02-software/index.md",
+      "advanced-setup/02-software/01-hypervisor.md",
+      "advanced-setup/02-software/02-virtual-machines.md",
+      "advanced-setup/02-software/03-containerization.md",
+      "advanced-setup/02-software/04-configuration-management.md",
     ] },
     { "Services" = [
-      "advanced/03-services/index.md",
-      "advanced/03-services/01-reverse-proxy.md",
-      "advanced/03-services/02-dns-and-dhcp.md",
-      "advanced/03-services/03-remote-access.md",
-      "advanced/03-services/04-single-sign-on.md",
+      "advanced-setup/03-services/index.md",
+      "advanced-setup/03-services/01-reverse-proxy.md",
+      "advanced-setup/03-services/02-dns-and-dhcp.md",
+      "advanced-setup/03-services/03-remote-access.md",
+      "advanced-setup/03-services/04-single-sign-on.md",
     ] },
     { "Managing the setup" = [
-      "advanced/04-managing-the-setup/index.md",
-      "advanced/04-managing-the-setup/01-continuous-deployment.md",
-      "advanced/04-managing-the-setup/02-updates.md",
-      "advanced/04-managing-the-setup/03-monitoring.md",
-      "advanced/04-managing-the-setup/04-logging.md",
-      "advanced/04-managing-the-setup/05-backups.md",
+      "advanced-setup/04-managing-the-setup/index.md",
+      "advanced-setup/04-managing-the-setup/01-continuous-deployment.md",
+      "advanced-setup/04-managing-the-setup/02-updates.md",
+      "advanced-setup/04-managing-the-setup/03-monitoring.md",
+      "advanced-setup/04-managing-the-setup/04-logging.md",
+      "advanced-setup/04-managing-the-setup/05-backups.md",
     ] },
   ] },
-  { "Conclusion" = "conclusion/index.md" },
+  { "Miscellaneous" = "miscellaneous/index.md" },
 ]
 
 # extra_css = ["stylesheets/extra.css"]
@@ -80,7 +78,7 @@ nav = [
 
 [project.theme]
 custom_dir = "overrides"
-# favicon = "images/favicon.png"
+favicon = "images/favicon.svg"
 language = "en"
 features = [
   "content.action.edit",
@@ -107,8 +105,6 @@ features = [
   "search.highlight",
   "toc.follow",
 ]
-
-# logo = "assets/logo.png"
 
 [project.theme.icon]
 logo = "material/server-security"
@@ -150,6 +146,8 @@ new = "Recently added"
 
 [project.plugins.minify]
 minify_html = true
+
+[project.plugins.glightbox]
 
 [project.markdown_extensions]
 abbr = {}
