@@ -1,7 +1,7 @@
 services:
   zensical:
     container_name: zensical
-    image: zensical/zensical:0.1.5
+    image: zensical/zensical:0.1.6
     user: 1000:1000
     ports:
       - 8000:8000
