@@ -5,7 +5,7 @@ networks:
 services:
   pocket-id:
     container_name: ${POCKET_ID_CONTAINER_NAME}
-    image: ghcr.io/pocket-id/pocket-id:v2.19
+    image: ghcr.io/pocket-id/pocket-id:v3.0
     restart: unless-stopped
     env_file:
       - pocket-id.env
