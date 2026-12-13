@@ -1,3 +1,158 @@
+# The configuration files of Traefik. Docker Compose replaces the `${...}`
+# variables with the values of the deployment configuration file of the server
+# (`.doco-cd.<target>.yaml`) when the container is created. `$${...}` is written
+# `${...}` as is in the file, for Traefik or its plugins to replace at runtime.
+# A change of a file only applies when Docker Compose recreates the container.
+configs:
+  # Static configuration: read once, when Traefik starts
+  traefik_static:
+    content: |
+      global:
+        sendAnonymousUsage: true
+
+      log:
+        level: INFO
+
+      # Access logs, written to the container output (`docker logs traefik`)
+      accessLog: {}
+
+      api:
+        dashboard: true
+
+      ping: {}
+
+      providers:
+        docker:
+          exposedByDefault: false
+          network: traefik_network
+        file:
+          filename: /etc/traefik/traefik_dynamic.yaml
+          watch: true
+
+      entryPoints:
+        web:
+          address: ":80"
+          http:
+            redirections:
+              entryPoint:
+                to: websecure
+                scheme: https
+                permanent: true
+
+        websecure:
+          address: ":443"
+          http:
+            middlewares:
+              - http-strict-transport-security-header@file
+            tls:
+              certResolver: letsencrypt
+              domains:
+                - main: "${TRAEFIK_DOMAIN}"
+                  sans:
+                    - "*.${TRAEFIK_DOMAIN}"
+
+        minecraft:
+          address: ":25565"
+
+        # Internal entrypoint used by `ping` (the Docker health check calls
+        # `traefik healthcheck --ping`, which checks `:8080/ping` by default). Traefik
+        # creates it implicitly when `ping` is enabled: it is declared here to make it
+        # visible. It is not published on the host and does not serve the dashboard
+        # (`api.insecure` is not enabled).
+        traefik:
+          address: ":8080"
+
+      certificatesResolvers:
+        letsencrypt:
+          acme:
+            email: ${TRAEFIK_ACME_EMAIL}
+            storage: /var/lib/traefik/acme.json
+            dnsChallenge:
+              # https://doc.traefik.io/traefik/reference/install-configuration/tls/certificate-resolvers/acme/#dnschallenge
+              provider: infomaniak
+              propagation:
+                delayBeforeChecks: 30s
+
+      ## Plugins
+      # https://doc.traefik.io/traefik/reference/install-configuration/experimental/plugins/
+      experimental:
+        plugins:
+          # https://traefik-oidc-auth.sevensolutions.cc/
+          traefik-oidc-auth:
+            moduleName: "github.com/sevensolutions/traefik-oidc-auth"
+            version: "v0.20.1"
+
+  # Dynamic configuration: the middlewares, routers and TLS options shared by the
+  # applications
+  traefik_dynamic:
+    content: |
+      http:
+        middlewares:
+          http-strict-transport-security-header:
+            headers:
+              customResponseHeaders:
+                Strict-Transport-Security: max-age=63072000; includeSubDomains
+
+          # Any user authenticated with Pocket ID. Its settings are reused by the
+          # per-user middlewares below with the `oidc-auth` YAML anchor.
+          oidc-auth:
+            plugin:
+              traefik-oidc-auth: &oidc-auth
+                Secret: "$${OIDC_SECRET}"
+                Provider:
+                  Url: "https://${TRAEFIK_OIDC_PROVIDER_FQDN}"
+                  ClientId: "$${OIDC_CLIENT_ID}"
+                  ClientSecret: "$${OIDC_CLIENT_SECRET}"
+                  UsePkce: true
+                Scopes: ["openid", "profile", "email"]
+
+          oidc-auth-ludelafo:
+            plugin:
+              traefik-oidc-auth:
+                <<: *oidc-auth
+                Authorization:
+                  AssertClaims:
+                    - Name: preferred_username
+                      AnyOf: ["ludelafo"]
+
+          oidc-auth-heaspery:
+            plugin:
+              traefik-oidc-auth:
+                <<: *oidc-auth
+                Authorization:
+                  AssertClaims:
+                    - Name: preferred_username
+                      AnyOf: ["heaspery"]
+
+        routers:
+          adguard-home:
+            rule: "Host(`${TRAEFIK_ADGUARD_HOME_FQDN}`)"
+            entryPoints:
+              - "websecure"
+            service: adguard-home
+
+        services:
+          adguard-home:
+            loadBalancer:
+              servers:
+                - url: "${TRAEFIK_ADGUARD_HOME_URL}"
+
+      tls:
+        options:
+          default:
+            minVersion: VersionTLS12
+            curvePreferences:
+              - X25519
+              - CurveP256
+              - CurveP384
+            cipherSuites:
+              - TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
+              - TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+              - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
+              - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+              - TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305
+              - TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305
+
 networks:
   traefik_network:
     name: traefik_network
@@ -25,8 +180,12 @@ services:
       - 25565:25565
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      - ./config:/etc/traefik:ro
       - ${TRAEFIK_DATA_PATH}:/var/lib/traefik
+    configs:
+      - source: traefik_static
+        target: /etc/traefik/traefik_static.yaml
+      - source: traefik_dynamic
+        target: /etc/traefik/traefik_dynamic.yaml
     healthcheck:
       test: ["CMD", "traefik", "healthcheck", "--ping"]
       start_period: 5s

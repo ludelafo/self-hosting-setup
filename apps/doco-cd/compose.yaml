@@ -15,7 +15,6 @@ services:
     restart: unless-stopped
     environment:
       POLL_CONFIG: ${DOCO_CD_POLL_CONFIG}
-      DEPLOY_CONFIG_BASE_DIR: ${DOCO_CD_DEPLOY_CONFIG_BASE_DIR}
     env_file:
       - doco-cd.env
       - doco-cd.secrets.env

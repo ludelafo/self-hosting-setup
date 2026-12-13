@@ -43,8 +43,15 @@ services:
     image: henrygd/beszel-agent:0.21-alpine
     restart: unless-stopped
     cap_add:
+      # Read the S.M.A.R.T. data of the disks
       - SYS_RAWIO
+      # Read the S.M.A.R.T. data of the NVMe SSD
       - SYS_ADMIN
+    devices:
+      # Disks to read the S.M.A.R.T. data from
+      - ${BESZEL_NVME0_DEVICE}:/dev/nvme0
+      - ${BESZEL_SDA_DEVICE}:/dev/sda
+      - ${BESZEL_SDB_DEVICE}:/dev/sdb
     env_file:
       - beszel_agent.env
       - beszel_agent.secrets.env

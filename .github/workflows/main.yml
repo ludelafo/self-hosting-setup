@@ -1,4 +1,4 @@
-name: m3w.ch GitHub Actions Workflow
+name: ludelafo's self-hosting setup GitHub Actions Workflow
 
 on:
   push:

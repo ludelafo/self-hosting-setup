@@ -4,16 +4,17 @@ icon: lucide/rocket
 
 # Advanced setup
 
-!!! info "Builds on the simple setup"
+!!! warning "Work in progress"
 
-    This setup builds on the [simple setup](../simple-setup/index.md): each page
-    recalls what the simple setup does, then explains what would change and why.
+    This section is a work in progress. Come back soon!
+
+This setup builds on the [simple setup](../simple-setup/index.md).
 
 ## Objectives
 
 !!! abstract "To write"
 
-    What I am aiming for: several hosts, a hypervisor, everything deployed from
+    The aim: several hosts, a hypervisor, everything deployed from
     Git, and what it would improve over the simple setup.
 
 ## Constraints
@@ -21,3 +22,32 @@ icon: lucide/rocket
 !!! abstract "To write"
 
     The hardware, the skills, the budget and the time it needs.
+
+## Planned content
+
+### Hardware
+
+- Servers
+- Network
+
+### Software
+
+- Hypervisor
+- Virtual machines
+- Containerization
+- Configuration management
+
+### Services
+
+- Reverse proxy
+- DNS and DHCP
+- Remote access
+- Single sign-on
+
+### Managing the setup
+
+- Continuous deployment
+- Updates
+- Monitoring
+- Logging
+- Backups
