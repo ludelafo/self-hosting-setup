@@ -80,4 +80,4 @@ configuration of Traefik, Gatus or Dynacat) are not stored on the disks: they
 are deployed from the
 [Git repository](../../01-prerequisites/03-git-repository/index.md){data-preview}. The paths
 of each application are set in the deployment configuration of the server
-(`.doco-cd.nas.yaml`).
+(`apps/doco-cd/.doco-cd.nas.yaml`).

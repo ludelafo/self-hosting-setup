@@ -40,7 +40,7 @@ services:
 ```
 
 It is deployed by [Doco-CD](../01-configuration-management/index.md) with the
-following entry of `.doco-cd.nas.yaml`:
+following entry of `apps/doco-cd/.doco-cd.nas.yaml`:
 
 ```yaml
 ---

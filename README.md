@@ -47,8 +47,28 @@ once the migration is done.
 
 ### Merge and redeploy
 
-1. Merge into `main`, then start Doco-CD again: `docker start doco-cd`. It
-   redeploys the stacks with the new paths and domains.
+1. Merge into `main`, then bootstrap Doco-CD again. Do not only start it with
+   `docker start doco-cd`: the running version looks for its deployment
+   configuration file in `hosts/nas.m3w.ch`, which does not exist anymore (it is
+   now in `apps/doco-cd`), so it would not deploy anything. The bootstrap
+   redeploys the stacks, including Doco-CD, with the new paths and domains:
+
+   ```bash
+   docker run --rm \
+     -v /var/run/docker.sock:/var/run/docker.sock \
+     -v /srv/apps/doco-cd/data:/data \
+     -v /srv/apps/doco-cd/secrets/sops_age_key.txt:/run/secrets/sops_age_key:ro \
+     -e SOPS_AGE_KEY_FILE=/run/secrets/sops_age_key \
+     -e DEPLOY_CONFIG_BASE_DIR=/apps/doco-cd \
+     -e SELF_UPDATE_ENABLED=true \
+     -e POLL_CONFIG="- url: https://github.com/ludelafo/self-hosting-setup.git
+     reference: main
+     target: nas" \
+     ghcr.io/kimdre/doco-cd:0.139.0 apply-self --bootstrap
+   ```
+
+   If Doco-CD already runs on the offsite server, stop it and do the same there,
+   with `target: offsite` and the paths of `apps/doco-cd/.doco-cd.offsite.yaml`.
 2. Start the containers that are still stopped (stacks without changes):
    `docker ps --all --filter status=exited`, then `docker start <container>`.
 3. Check the applications, Gatus and the Beszel S.M.A.R.T. data.
@@ -59,7 +79,7 @@ once the migration is done.
    was recreated (`docker ps` shows a recent creation time) and that the header
    changed (`curl -sI https://traefik.m3w.ch | grep -i strict`). If it was not
    recreated, add `force_recreate: true` to the Traefik stack of
-   `.doco-cd.nas.yaml`.
+   `apps/doco-cd/.doco-cd.nas.yaml`.
 
 ### After merging
 
@@ -84,5 +104,3 @@ once the migration is done.
    [Spin down the disks](docs/simple-setup/03-software/02-operating-system/index.md#spin-down-the-disks)).
 5. Delete the old directories: `/srv/storage/private/debian/apps` and
    `/srv/storage/private/ludelafo/apps`.
-6. Delete the legacy `hosts/nas.m3w.ch/.doco-cd.yaml`, replaced by
-   `.doco-cd.nas.yaml`.
