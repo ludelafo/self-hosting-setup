@@ -130,7 +130,7 @@ resticprofile, for each user, from their private directory
 ## Deploy it
 
 Finally, add the application to the deployment configuration file of the server,
-`.doco-cd.nas.yaml` (see
+`apps/doco-cd/.doco-cd.nas.yaml` (see
 [Deployment configuration files](../../04-services/01-configuration-management/index.md#deployment-configuration-files)),
 with the values of the variables of its Compose file:
 

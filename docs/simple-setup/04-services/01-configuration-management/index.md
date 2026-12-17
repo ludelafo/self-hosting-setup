@@ -44,9 +44,9 @@ As each revision is deployed from its own copy of the repository:
 ## Deployment configuration files
 
 Each server runs its own Doco-CD instance and reads its own deployment
-configuration file, at the root of the repository. The file is selected by the
-`target` of the poll configuration of the instance: with `target: nas`, Doco-CD
-reads `.doco-cd.nas.yaml`.
+configuration file, in the `apps/doco-cd` directory (`DEPLOY_CONFIG_BASE_DIR` in
+`doco-cd.env`). The file is selected by the `target` of the poll configuration
+of the instance: with `target: nas`, Doco-CD reads `.doco-cd.nas.yaml`.
 
 | Server           | Target    | Deployment configuration file |
 | ---------------- | --------- | ----------------------------- |
@@ -104,8 +104,8 @@ age-keygen -y <path to the private key>
 ```
 
 The **public** keys (`age1...`) of every server and computer are listed in the
-[`.sops.yaml`](https://github.com/ludelafo/self-hosting-setup/blob/main/.sops.yaml)
-file at the root of the repository.
+[`.sops.yaml`](https://github.com/ludelafo/self-hosting-setup/blob/main/apps/doco-cd/.sops.yaml)
+file, in the `apps/doco-cd` directory.
 
 !!! warning
 
@@ -113,9 +113,14 @@ file at the root of the repository.
 
 ### Manage the secrets
 
-With `sops` and a personal key:
+With `sops` and a personal key, from the root of the repository. The
+`SOPS_CONFIG` environment variable gives the path of `.sops.yaml` (it is already
+set in the development container):
 
 ``` bash
+# Only outside of the development container
+export SOPS_CONFIG="$PWD/apps/doco-cd/.sops.yaml"
+
 # Encrypt a new secrets file in place (the keys come from .sops.yaml)
 sops encrypt --in-place apps/my-application/my-application.secrets.env
 
@@ -161,6 +166,9 @@ configuration file:
 docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v <DOCO_CD_DATA_PATH of the server>:/data \
+  -v <DOCO_CD_SOPS_AGE_KEY_PATH of the server>:/run/secrets/sops_age_key:ro \
+  -e SOPS_AGE_KEY_FILE=/run/secrets/sops_age_key \
+  -e DEPLOY_CONFIG_BASE_DIR=/apps/doco-cd \
   -e SELF_UPDATE_ENABLED=true \
   -e POLL_CONFIG="- url: https://github.com/ludelafo/self-hosting-setup.git
   reference: main

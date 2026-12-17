@@ -13,7 +13,7 @@ environment:
   DOCO_CD_SOPS_AGE_KEY_PATH: /srv/apps/doco-cd/secrets/sops_age_key.txt
   # The repositories to poll for changes, in YAML format (interval in seconds).
   # `target` selects the deployment configuration file of the host
-  # (`.doco-cd.<target>.yaml` at the root of the repository).
+  # (`apps/doco-cd/.doco-cd.<target>.yaml`).
   # https://doco.cd/latest/Poll-Settings/
   DOCO_CD_POLL_CONFIG: |
     - url: https://github.com/ludelafo/self-hosting-setup.git
