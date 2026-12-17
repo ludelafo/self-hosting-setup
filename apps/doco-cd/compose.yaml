@@ -11,7 +11,7 @@ services:
     # interruption of Doco-CD (not of the deployed services) while it restarts.
     # https://doco.cd/latest/Advanced/Self-Updating/
     container_name: ${DOCO_CD_CONTAINER_NAME}
-    image: ghcr.io/kimdre/doco-cd:0.139.0
+    image: ghcr.io/kimdre/doco-cd:0.142.0
     restart: unless-stopped
     environment:
       POLL_CONFIG: ${DOCO_CD_POLL_CONFIG}
