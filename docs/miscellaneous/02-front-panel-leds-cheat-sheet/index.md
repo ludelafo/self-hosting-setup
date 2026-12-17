@@ -16,7 +16,7 @@ In the commands below, `<led>` is the name of an LED: `power`, `netdev`, or
 
 ## Inspect
 
-``` bash
+```bash
 # Check that the kernel module is loaded and built for the current kernel
 lsmod | grep led_ugreen
 dkms status led-ugreen
@@ -39,7 +39,7 @@ sudo ugreen-detect-disks ata
 
 ## Manage the services
 
-``` bash
+```bash
 # Display the status of the services
 systemctl status ugreen-probe-leds ugreen-diskiomon ugreen-netdevmon@nic0 ugreen-power-led
 
@@ -58,7 +58,7 @@ sudo systemctl stop ugreen-diskiomon ugreen-netdevmon@nic0 ugreen-power-led
 The settings are in `/etc/ugreen-leds.conf`. The brightness goes from `1`
 (lowest) to `255` (highest); `0` turns the LED off (power LED only).
 
-``` bash
+```bash
 # Display the current settings
 grep -E '^(LED_INVERT|BRIGHTNESS_|CHECK_LINK_SPEED=|COLOR_)' /etc/ugreen-leds.conf
 
@@ -84,7 +84,7 @@ sudo systemctl restart ugreen-diskiomon ugreen-netdevmon@nic0 ugreen-power-led
 The brightness can also be tried without changing the configuration, until the
 next restart of the services:
 
-``` bash
+```bash
 # Try a brightness on an LED (for example, 32)
 echo 32 | sudo tee /sys/class/leds/<led>/brightness
 ```
@@ -94,7 +94,7 @@ echo 32 | sudo tee /sys/class/leds/<led>/brightness
 The services change the LEDs continuously: stop them first, otherwise they
 overwrite the manual changes.
 
-``` bash
+```bash
 # Turn an LED on (any non-zero brightness, up to 255) or off (0)
 echo 255 | sudo tee /sys/class/leds/<led>/brightness
 echo 0 | sudo tee /sys/class/leds/<led>/brightness
@@ -121,12 +121,12 @@ Restart the services to go back to the automatic behavior.
 
 ## Rebuild the kernel module
 
-DKMS rebuilds the kernel module automatically on each kernel update. If the
-LEDs stop working after an update (`ugreen-probe-leds` fails with
+DKMS rebuilds the kernel module automatically on each kernel update. If the LEDs
+stop working after an update (`ugreen-probe-leds` fails with
 `Module led-ugreen not found`), the headers of the new kernel are usually
 missing:
 
-``` bash
+```bash
 # Install the headers of the current kernel
 sudo apt install --yes linux-headers-amd64
 

@@ -7,7 +7,7 @@ comments: true
 
 !!! tip
 
-    The server does not matter as much as you might think. It does not need to be very powerful. A low-power server with a few cores and a few gigabytes of RAM is enough to run the services. The most important thing is that it can run 24/7 without issues.
+    The server does not matter as much as you might think. A low-power server with a few cores and a few gigabytes of RAM is enough to run the services. The most important thing is that it can run 24/7 without issues.
 
 To run this setup, you need:
 

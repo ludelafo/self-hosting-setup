@@ -88,10 +88,11 @@ configs:
     content: |
       http:
         middlewares:
-          http-strict-transport-security-header:
+          # Tell the browsers to only use HTTPS (HSTS)
+          strict-transport-security:
             headers:
-              customResponseHeaders:
-                Strict-Transport-Security: max-age=63072000; includeSubDomains
+              stsSeconds: 63072000
+              stsIncludeSubdomains: true
 
           # Any user authenticated with Pocket ID. Its settings are reused by the
           # per-user middlewares below with the `oidc-auth` YAML anchor.
@@ -140,18 +141,9 @@ configs:
       tls:
         options:
           default:
-            minVersion: VersionTLS12
-            curvePreferences:
-              - X25519
-              - CurveP256
-              - CurveP384
-            cipherSuites:
-              - TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
-              - TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
-              - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
-              - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
-              - TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305
-              - TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305
+            # Only allow TLS 1.3. Its cipher suites are not configurable and are all
+            # secure.
+            minVersion: VersionTLS13
 
 networks:
   traefik_network:

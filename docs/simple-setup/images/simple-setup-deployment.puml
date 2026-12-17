@@ -1,4 +1,4 @@
-@startuml ludelafo-self-hosting-setup-deployment
+@startuml simple-setup-deployment
 !include <office/Clouds/public_cloud>
 !include <office/Concepts/application_generic>
 !include <office/Servers/server_generic>
@@ -19,7 +19,7 @@ legend {
 }
 </style>
 
-title ludelafo's self-hosting setup deployment workflow
+title Simple setup deployment workflow
 
 cloud "<$public_cloud>\n**GitHub**" as github_cloud {
   rectangle "<$application_generic>\n**Renovate**\nDependency updates" as renovate
@@ -28,12 +28,12 @@ cloud "<$public_cloud>\n**GitHub**" as github_cloud {
 
 node "<$server_generic>\n**NAS**\n""nas.m3w.ch""" as nas {
   rectangle "<$virtual_application_server>\n**Doco-CD**\nContinuous deployment" as doco_cd
-  rectangle "<$virtual_application_server>\n**Docker stacks**\nListed in ""hosts/nas.m3w.ch/.doco-cd.yaml""" as stacks
+  rectangle "<$virtual_application_server>\n**Docker stacks**\nListed in "".doco-cd.nas.yaml""" as stacks
 }
 
 node "<$server_generic>\n**Offsite host**\n""offsite.m3w.ch""" as offsite {
   rectangle "<$virtual_application_server>\n**Doco-CD**\nContinuous deployment" as offsite_doco_cd
-  rectangle "<$virtual_application_server>\n**Docker stacks**\nListed in ""hosts/offsite.m3w.ch/.doco-cd.yaml""" as offsite_stacks
+  rectangle "<$virtual_application_server>\n**Docker stacks**\nListed in "".doco-cd.offsite.yaml""" as offsite_stacks
 }
 
 renovate --> repository : Update the dependencies for each image update

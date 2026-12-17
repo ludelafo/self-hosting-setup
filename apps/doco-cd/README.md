@@ -43,9 +43,9 @@ Because each revision is deployed from its own copy of the repository:
 
 - Data must never be stored in a relative bind mount (`./data`): it would be
   lost on the next revision. Applications use absolute paths on the host (e.g.
-  `/srv/apps/<application>/...` on the NAS), set in the
-  deployment configuration file of the host. The Compose files keep relative
-  paths as defaults for local development.
+  `/srv/apps/<application>/...` on the NAS), set in the deployment configuration
+  file of the host. The Compose files keep relative paths as defaults for local
+  development.
 - Secrets cannot be edited on the hosts anymore: they are committed encrypted
   with SOPS (see [Manage secrets](#manage-secrets)).
 

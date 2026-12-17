@@ -36,9 +36,8 @@ As each revision is deployed from its own copy of the repository:
 
 - The data of the applications must never be stored next to their Compose file
   (e.g. `./data`): it would be lost on the next revision. The applications use
-  absolute paths on the server (e.g.
-  `/srv/apps/<application>/...` on the NAS), set in the
-  deployment configuration file.
+  absolute paths on the server (e.g. `/srv/apps/<application>/...` on the NAS),
+  set in the deployment configuration file.
 - The secrets cannot be edited on the servers: they are committed encrypted in
   the repository.
 

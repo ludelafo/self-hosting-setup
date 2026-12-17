@@ -118,13 +118,6 @@ The keyboard layout is American English.
 
 ![Debian installation 08](images/debian-installation-08.png){loading=lazy}
 
-### Users and passwords settings
-
-If you do not set a root password, the first user you create will be granted
-root privileges via `sudo`.
-
-This is easier, as there is no separate root password to remember.
-
 ![Debian installation 09](images/debian-installation-09.png){loading=lazy}
 
 ![Debian installation 10](images/debian-installation-10.png){loading=lazy}
@@ -137,14 +130,16 @@ This is easier, as there is no separate root password to remember.
 
 ![Debian installation 14](images/debian-installation-14.png){loading=lazy}
 
-### Partitioning settings
-
-The entire disk is encrypted with LUKS, and LVM manages the partitions. This
-gives a secure and flexible partitioning scheme.
-
 ![Debian installation 15](images/debian-installation-15.png){loading=lazy}
 
 ![Debian installation 16](images/debian-installation-16.png){loading=lazy}
+
+### Users and passwords settings
+
+If you do not set a root password, the first user you create will be granted
+root privileges via `sudo`.
+
+This is easier, as there is no separate root password to remember.
 
 ![Debian installation 17](images/debian-installation-17.png){loading=lazy}
 
@@ -157,6 +152,11 @@ gives a secure and flexible partitioning scheme.
 ![Debian installation 21](images/debian-installation-21.png){loading=lazy}
 
 ![Debian installation 22](images/debian-installation-22.png){loading=lazy}
+
+### Partitioning settings
+
+The entire disk is encrypted with LUKS, and LVM manages the partitions. This
+gives a secure and flexible partitioning scheme.
 
 ![Debian installation 23](images/debian-installation-23.png){loading=lazy}
 
@@ -228,8 +228,6 @@ gives a secure and flexible partitioning scheme.
 
 ![Debian installation 57](images/debian-installation-57.png){loading=lazy}
 
-### Package manager settings
-
 ![Debian installation 58](images/debian-installation-58.png){loading=lazy}
 
 ![Debian installation 59](images/debian-installation-59.png){loading=lazy}
@@ -238,6 +236,24 @@ gives a secure and flexible partitioning scheme.
 
 ![Debian installation 61](images/debian-installation-61.png){loading=lazy}
 
+![Debian installation 62](images/debian-installation-62.png){loading=lazy}
+
+![Debian installation 63](images/debian-installation-63.png){loading=lazy}
+
+![Debian installation 64](images/debian-installation-64.png){loading=lazy}
+
+![Debian installation 65](images/debian-installation-65.png){loading=lazy}
+
+### Package manager settings
+
+![Debian installation 66](images/debian-installation-66.png){loading=lazy}
+
+![Debian installation 67](images/debian-installation-67.png){loading=lazy}
+
+![Debian installation 68](images/debian-installation-68.png){loading=lazy}
+
+![Debian installation 69](images/debian-installation-69.png){loading=lazy}
+
 ### Software selection
 
 As this installation is for a server, no desktop environment is needed.
@@ -245,9 +261,9 @@ Therefore, deselect the "Debian desktop environment" option and only keep the
 "SSH server" and "standard system utilities" options selected. This will install
 a minimal set of packages that are necessary for the server to function.
 
-![Debian installation 62](images/debian-installation-62.png){loading=lazy}
+![Debian installation 70](images/debian-installation-70.png){loading=lazy}
 
-![Debian installation 63](images/debian-installation-63.png){loading=lazy}
+![Debian installation 71](images/debian-installation-71.png){loading=lazy}
 
 ### Finish the installation
 
@@ -259,7 +275,7 @@ On boot, the server will ask for the LUKS passphrase to unlock the encrypted
 disk. After entering the passphrase, the server will continue to boot into the
 Debian operating system.
 
-![Debian installation 64](images/debian-installation-64.png){loading=lazy}
+![Debian installation 72](images/debian-installation-72.png){loading=lazy}
 
 ## Configuration
 

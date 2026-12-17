@@ -5,7 +5,8 @@ icon: lucide/lock-keyhole
 # LUKS and Clevis cheat sheet
 
 Common commands to manage the encrypted disks of the server. The disks are set
-up in the [Operating system](../../simple-setup/03-software/02-operating-system/index.md#add-and-encrypt-additional-disks)
+up in the
+[Operating system](../../simple-setup/03-software/02-operating-system/index.md#add-and-encrypt-additional-disks)
 page, and the automatic unlocking with Clevis in the
 [Unlocking the disks on boot](../../simple-setup/03-software/07-unlocking-the-disks-on-boot/index.md#clevis)
 page.
@@ -20,7 +21,7 @@ In the commands below:
 
 ## Inspect
 
-``` bash
+```bash
 # List the disks, their filesystems and where they are mounted
 lsblk --fs
 
@@ -36,10 +37,10 @@ cat /etc/crypttab
 
 ## Test a passphrase or a key file
 
-These commands check a passphrase or a key file without unlocking the disk.
-With `--verbose`, the number of the matching key slot is displayed.
+These commands check a passphrase or a key file without unlocking the disk. With
+`--verbose`, the number of the matching key slot is displayed.
 
-``` bash
+```bash
 # Test a passphrase
 sudo cryptsetup open --test-passphrase --verbose <disk>
 
@@ -62,7 +63,7 @@ Adding, changing or removing one asks for an existing passphrase, or uses
     cannot be unlocked anymore, and its data is lost. Check with
     `cryptsetup luksDump` that another key slot remains before removing one.
 
-``` bash
+```bash
 # Add a passphrase (asks for an existing passphrase, then the new one)
 sudo cryptsetup luksAddKey <disk>
 
@@ -86,7 +87,8 @@ sudo cryptsetup luksRemoveKey <disk> <key file>
 sudo cryptsetup luksKillSlot <disk> <slot>
 ```
 
-After any of these changes, make a new [backup of the header](#back-up-and-restore-the-header).
+After any of these changes, make a new
+[backup of the header](#back-up-and-restore-the-header).
 
 ## Back up and restore the header
 
@@ -94,7 +96,7 @@ The LUKS header, at the start of the disk, holds the key slots. If it is
 damaged, the disk cannot be unlocked anymore, even with the right passphrase or
 key file. A backup of the header can be restored to fix it.
 
-``` bash
+```bash
 # Back up the header of a disk
 sudo cryptsetup luksHeaderBackup <disk> --header-backup-file <name>.header
 
@@ -110,7 +112,7 @@ sudo cryptsetup luksHeaderRestore <disk> --header-backup-file <name>.header
 
 ## Clevis
 
-``` bash
+```bash
 # List the Clevis bindings of a disk (key slot and Tang server)
 sudo clevis luks list -d <disk>
 
@@ -136,7 +138,7 @@ lsinitramfs "/boot/initrd.img-$(uname -r)" | grep "clevis"
 To read a disk from another Linux computer, for example in an external USB
 enclosure, unlock it with its passphrase and mount it:
 
-``` bash
+```bash
 # Find the disk (for example, /dev/sdb)
 lsblk --fs
 

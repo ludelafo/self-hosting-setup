@@ -6,8 +6,8 @@ icon: lucide/users
 
 The server is used by two people. Each of them has their own user, so their
 files and access stay separate. The `debian` user, created during the
-[installation of Debian](../02-operating-system/index.md), is the only
-one that can administer the server with `sudo`.
+[installation of Debian](../02-operating-system/index.md), is the only one that
+can administer the server with `sudo`.
 
 | User       | UID    | Groups                              | SSH keys                              |
 | ---------- | ------ | ----------------------------------- | ------------------------------------- |
@@ -20,14 +20,15 @@ one that can administer the server with `sudo`.
 All the users are members of the `users` group (GID `100`), which exists by
 default on Debian. It is used to share files between the users.
 
-The `docker` group, created when [installing Docker](../05-containerization/index.md),
-allows its members to use Docker without `sudo`. As controlling Docker gives
-full access to the server (a container can mount any file of the host as
-`root`), only the `debian` user is a member of it.
+The `docker` group, created when
+[installing Docker](../05-containerization/index.md), allows its members to use
+Docker without `sudo`. As controlling Docker gives full access to the server (a
+container can mount any file of the host as `root`), only the `debian` user is a
+member of it.
 
 The `debian` user already exists: it is only added to the groups.
 
-``` bash
+```bash
 # Add the groups to the `debian` user
 sudo usermod --append --groups docker,sudo,users debian
 ```
@@ -56,7 +57,7 @@ is opened.
 Like the `debian` user (see [SSH](../03-ssh/index.md)), each user logs in with
 the public SSH keys of their GitHub account.
 
-``` bash
+```bash
 # Create a user, with their private directory and SSH keys
 # Usage: add_user <user> <uid> <comment> <github_user>
 add_user() (

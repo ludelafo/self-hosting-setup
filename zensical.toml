@@ -18,13 +18,13 @@ nav = [
     { "Introduction" = "simple-setup/index.md" },
     { "Prerequisites" = [
       "simple-setup/01-prerequisites/01-required-hardware/index.md",
-      "simple-setup/01-prerequisites/02-git-repository/index.md",
-      "simple-setup/01-prerequisites/03-domain-name/index.md",
-      "simple-setup/01-prerequisites/04-notifications/index.md",
-      "simple-setup/01-prerequisites/05-password-manager/index.md",
+      "simple-setup/01-prerequisites/02-password-manager/index.md",
+      "simple-setup/01-prerequisites/03-git-repository/index.md",
+      "simple-setup/01-prerequisites/04-domain-name/index.md",
+      "simple-setup/01-prerequisites/05-notifications/index.md",
     ] },
     { "Hardware" = [
-      "simple-setup/02-hardware/01-servers/index.md",
+      "simple-setup/02-hardware/01-server/index.md",
       "simple-setup/02-hardware/02-storage/index.md",
       "simple-setup/02-hardware/03-network/index.md",
     ] },
@@ -67,7 +67,7 @@ nav = [
 # extra_javascript = ["javascripts/extra.js"]
 
 [project.theme]
-custom_dir = "overrides"
+custom_dir = ".zensical/overrides"
 favicon = "images/favicon.svg"
 language = "en"
 features = [

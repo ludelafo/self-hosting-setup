@@ -2,8 +2,8 @@
 set -euo pipefail
 
 ## Variables
-# Work in the directory of this script, wherever it is run from
-WORKDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Work in the documentation directory, wherever this script is run from
+WORKDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/docs" && pwd)"
 cd "$WORKDIR"
 PLANTUML_DOCKER_IMAGE="plantuml/plantuml:1.2026.2"
 
