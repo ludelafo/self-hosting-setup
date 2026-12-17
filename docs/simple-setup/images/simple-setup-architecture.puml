@@ -1,0 +1,169 @@
+@startnwdiag simple-setup-architecture
+!include <office/Concepts/application_generic>
+!include <office/Clouds/public_cloud>
+!include <office/Devices/hard_disk>
+!include <office/Devices/router>
+!include <office/Servers/application_server>
+!include <office/Servers/server_generic>
+!include <office/Servers/virtual_application_server>
+!include <office/Users/user>
+
+<style>
+legend {
+  HorizontalAlignment center
+  FontSize 12
+}
+</style>
+
+title Simple setup architecture
+
+legend
+  **Legend**
+  <#transparent,#transparent>|   <$public_cloud>   |   <$router>   |   <$server_generic>   |   <$application_generic>   |   <$virtual_application_server>   |   <$hard_disk>   |   <$user>   |
+  |   Internet   |   Router   |   Server   |   Application   |   Container   |   Storage   |   User  |
+endlegend
+
+nwdiag {
+  ' Infrastructure
+  internet [shape = cloud,  description = "<$public_cloud>, **Internet**"]
+
+  router [address = "<External IP>, :51820/udp", description = "<$router>, **yallo Fiber Box 2**, yallo.m3w.ch"]
+
+  ' Users
+  alpine [description = "<$user>, **alpine**, doas"]
+  debian [description = "<$user>, **debian**, sudo + users"]
+  ludelafo [description = "<$user>, **ludelafo**, users"]
+  heaspery [description = "<$user>, **heaspery**, users"]
+
+  ' Devices
+  nas [description = "<$server_generic>, **NAS**, nas.m3w.ch"]
+  nas_1 [description = "<$server_generic><$hard_disk><$hard_disk>, **NAS**, Storage 18 TB + 2 TB"]
+
+  raspberry_pi [description = "<$server_generic>, **Raspberry Pi**, raspberry.m3w.ch"]
+  raspberry_pi_1 [description = "<$server_generic><$hard_disk>, **Raspberry Pi**, Storage 8 GB"]
+
+  ' Services
+  tang [description = "<$application_generic>, **Tang**, LUKS unlocker, http://192.168.1.254"]
+  adguard_home [description = "<$virtual_application_server>, **AdGuard Home**, DNS and DHCP server, https://adguard.m3w.ch"]
+  traefik [description = "<$virtual_application_server>, **Traefik**, Reverse proxy, https://traefik.m3w.ch"];
+  beszel [description = "<$virtual_application_server>, **Beszel**, Hardware monitoring, https://beszel.m3w.ch"]
+  doco_cd [description = "<$virtual_application_server>, **Doco-CD**, Continuous deployment"]
+  gatus [description = "<$virtual_application_server>, **Gatus**, Software monitoring, https://gatus.m3w.ch"]
+  dynacat [description = "<$virtual_application_server>, **Dynacat**, Dashboard, https://m3w.ch"]
+  pocket_id [description = "<$virtual_application_server>, **Pocket ID**, Authentification, https://auth.m3w.ch"]
+  wg_easy [description = "<$virtual_application_server>, **Wireguard Easy**, VPN, https://wireguard.m3w.ch"]
+  resticprofile_debian [description = "<$virtual_application_server>, **resticprofile (debian)**, Backups"]
+  resticprofile_heaspery [description = "<$virtual_application_server>, **resticprofile (heaspery)**, Backups"]
+  resticprofile_ludelafo [description = "<$virtual_application_server>, **resticprofile (ludelafo)**, Backups"]
+
+  group {
+    description = **Overview**
+  
+    internet -- router
+
+    nas
+    raspberry_pi
+  }
+
+  group {
+    description = **Raspberry Pi** (192.168.1.254)
+    alpine
+
+    raspberry_pi_1
+
+    tang
+  }
+  
+  group {
+    description = **NAS** (192.168.1.2)
+    debian
+    ludelafo
+    heaspery
+
+    nas_1
+
+    adguard_home
+    beszel
+    doco_cd
+    dynacat
+    gatus
+    pocket_id
+    resticprofile_debian
+    resticprofile_heaspery
+    resticprofile_ludelafo
+    traefik
+    wg_easy
+  }
+
+  // Overview
+  network internal {
+      address = "192.168.1.x/24"
+      color = "LightGreen"
+      router [address = "192.168.1.1"]
+
+      nas [address = "192.168.1.2"]
+      raspberry_pi [address = "192.168.1.254"]
+  }
+
+  // Raspberry Pi
+  network host {
+    color = "LightSkyBlue"
+
+    alpine
+    raspberry_pi_1
+    tang
+  }
+
+  // NAS
+  network host {
+    color = "LightPink"
+
+    debian
+    heaspery
+    ludelafo
+  }
+
+  network host {
+    color = "LightPink"
+
+    nas_1
+
+    adguard_home [address = ":53/tcp+udp, :67/udp, :68/udp, ..."]
+    traefik [address = ":80, :443"]
+  }
+
+  network traefik_network {
+    address = "<Docker internal network>"
+    color = "LightSalmon"
+
+    traefik
+    beszel
+    dynacat
+    gatus
+  }
+
+  network traefik_network {
+    address = "<Docker internal network>"
+    color = "LightSalmon"
+
+    pocket_id
+    wg_easy
+  }
+
+  network own_network {
+    address = "<Docker internal network>"
+    color = "LightYellow"
+
+    doco_cd
+  }
+
+  network own_network {
+    address = "<Docker internal network>"
+    color = "LightYellow"
+
+    resticprofile_debian
+    resticprofile_heaspery
+    resticprofile_ludelafo
+  }
+}
+@endnwdiag

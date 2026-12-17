@@ -16,6 +16,7 @@
   "files.encoding": "utf8",
   "files.eol": "\n",
   "files.insertFinalNewline": true,
+  "workbench.browser.openLocalhostLinks": false,
   "yaml.schemas": {
     "https://doco.cd/latest/schemas/deploy.schema.json": [
       "**/.doco-cd.yaml",

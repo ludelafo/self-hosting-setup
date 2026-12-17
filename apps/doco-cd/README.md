@@ -43,31 +43,28 @@ Because each revision is deployed from its own copy of the repository:
 
 - Data must never be stored in a relative bind mount (`./data`): it would be
   lost on the next revision. Applications use absolute paths on the host (e.g.
-  `/srv/storage/private/debian/apps/<application>/...` on the NAS), set in the
-  deployment configuration file of the host. The Compose files keep relative
-  paths as defaults for local development.
+  `/srv/apps/<application>/...` on the NAS), set in the deployment configuration
+  file of the host. The Compose files keep relative paths as defaults for local
+  development.
 - Secrets cannot be edited on the hosts anymore: they are committed encrypted
   with SOPS (see [Manage secrets](#manage-secrets)).
 
 ### Hosts and deployment configuration files
 
 Each host runs its own doco-cd instance and reads its own deployment
-configuration file, `hosts/<host>/.doco-cd.yaml`, next to the documentation of
-the host. The directory is selected by the
-[`DEPLOY_CONFIG_BASE_DIR`](https://doco.cd/latest/App-Settings/) app setting of
-the instance (the `working_dir` of the stacks stays relative to the root of the
-repository):
+configuration file, at the root of the repository. The file is selected by the
+`target` of the [poll configuration](https://doco.cd/latest/Poll-Settings/) of
+the instance (`target: nas` reads `.doco-cd.nas.yaml`):
 
-- [`nas.m3w.ch`](../../hosts/nas.m3w.ch/README.md): reads
-  [`hosts/nas.m3w.ch/.doco-cd.yaml`](../../hosts/nas.m3w.ch/.doco-cd.yaml).
-- [`offsite.m3w.ch`](../../hosts/offsite.m3w.ch/README.md): reads
-  [`hosts/offsite.m3w.ch/.doco-cd.yaml`](../../hosts/offsite.m3w.ch/.doco-cd.yaml).
+- `nas.m3w.ch`: reads [`.doco-cd.nas.yaml`](../../.doco-cd.nas.yaml) (target
+  `nas`).
+- `offsite.m3w.ch`: reads [`.doco-cd.offsite.yaml`](../../.doco-cd.offsite.yaml)
+  (target `offsite`).
 
 The app settings that differ between hosts are not in the shared `doco-cd.env`
 file: they are set in the deployment configuration file of each host
-(`DOCO_CD_DEPLOY_CONFIG_BASE_DIR` and `DOCO_CD_POLL_CONFIG` values of the
-doco-cd stack). This way, each instance updates itself with its own settings and
-paths.
+(`DOCO_CD_POLL_CONFIG` value of the doco-cd stack, with the target of the host).
+This way, each instance updates itself with its own settings and paths.
 
 Each file lists the doco-cd stack of the host first, then the applications of
 the host. An application can run on several hosts: add it to each file, with the
@@ -80,9 +77,9 @@ values (paths, FQDN, etc.) of each host.
 Edit the `doco-cd.env` file to your needs (shared by all the hosts).
 
 Edit the values of the doco-cd stack in the deployment configuration file of the
-host (paths, directory of the file in `DOCO_CD_DEPLOY_CONFIG_BASE_DIR` and poll
-configuration in `DOCO_CD_POLL_CONFIG`). In particular, set the branch to deploy
-from (`main` once the setup is done).
+host (paths and poll configuration in `DOCO_CD_POLL_CONFIG`, with the target of
+the host). In particular, set the branch to deploy from (`main` once the setup
+is done).
 
 ### Create the age keys
 
@@ -171,9 +168,9 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v <DOCO_CD_DATA_PATH of the host>:/data \
   -e SELF_UPDATE_ENABLED=true \
-  -e DEPLOY_CONFIG_BASE_DIR=/hosts/<host> \
   -e POLL_CONFIG="- url: https://github.com/ludelafo/self-hosting-setup.git
-  reference: main" \
+  reference: main
+  target: <target of the host>" \
   ghcr.io/kimdre/doco-cd:<replace with the actual version from compose.yaml> apply-self --bootstrap
 
 # Check doco-cd is running and follow the deployments
@@ -196,7 +193,7 @@ working_dir: apps/my-application
 environment:
   MY_APPLICATION_FQDN: my-application.m3w.ch
   MY_APPLICATION_CONTAINER_NAME: my-application
-  MY_APPLICATION_DATA_PATH: /srv/storage/private/debian/apps/my-application/data
+  MY_APPLICATION_DATA_PATH: /srv/apps/my-application/data
 ```
 
 - `name` is the Compose project name. It cannot be changed once deployed. Do not
@@ -235,7 +232,7 @@ docker run --rm --network container:doco-cd \
   --request POST \
   --url 'http://localhost/v1/api/poll/run?wait=true' \
   --header "x-api-key: <api key>" \
-  --data '[{"url": "https://github.com/ludelafo/self-hosting-setup.git", "reference": "<branch>"}]'
+  --data '[{"url": "https://github.com/ludelafo/self-hosting-setup.git", "reference": "<branch>", "target": "<target of the host>"}]'
 ```
 
 doco-cd reads the deployment configuration file of the host in the branch and

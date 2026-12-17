@@ -14,86 +14,72 @@ docs_dir = "docs"
 
 nav = [
   { "History and objectives" = "index.md" },
-  { "Simple" = [
-    "simple/index.md",
+  { "Simple setup" = [
+    { "Introduction" = "simple-setup/index.md" },
+    { "Prerequisites" = [
+      "simple-setup/01-prerequisites/01-required-hardware/index.md",
+      "simple-setup/01-prerequisites/02-password-manager/index.md",
+      "simple-setup/01-prerequisites/03-git-repository/index.md",
+      "simple-setup/01-prerequisites/04-domain-name/index.md",
+      "simple-setup/01-prerequisites/05-notifications/index.md",
+    ] },
     { "Hardware" = [
-      "simple/01-hardware/index.md",
-      "simple/01-hardware/01-servers.md",
-      "simple/01-hardware/02-network.md",
+      "simple-setup/02-hardware/01-server/index.md",
+      "simple-setup/02-hardware/02-storage/index.md",
+      "simple-setup/02-hardware/03-network/index.md",
     ] },
     { "Software" = [
-      "simple/02-software/index.md",
-      "simple/02-software/01-operating-system.md",
-      "simple/02-software/02-containerization.md",
-      "simple/02-software/03-configuration-management.md",
+      "simple-setup/03-software/01-bios-uefi/index.md",
+      "simple-setup/03-software/02-operating-system/index.md",
+      "simple-setup/03-software/03-ssh/index.md",
+      "simple-setup/03-software/04-firewall/index.md",
+      "simple-setup/03-software/05-containerization/index.md",
+      "simple-setup/03-software/06-users-and-groups/index.md",
+      "simple-setup/03-software/07-unlocking-the-disks-on-boot/index.md",
     ] },
     { "Services" = [
-      "simple/03-services/index.md",
-      "simple/03-services/01-reverse-proxy.md",
-      "simple/03-services/02-dns.md",
-      "simple/03-services/03-remote-access.md",
+      "simple-setup/04-services/01-configuration-management/index.md",
+      "simple-setup/04-services/02-dns-and-dhcp/index.md",
+      "simple-setup/04-services/03-reverse-proxy/index.md",
+      "simple-setup/04-services/04-remote-access/index.md",
+      "simple-setup/04-services/05-authentication/index.md",
+      "simple-setup/04-services/06-monitoring/index.md",
+      "simple-setup/04-services/07-backups/index.md",
     ] },
-    { "Managing the setup" = [
-      "simple/04-managing-the-setup/index.md",
-      "simple/04-managing-the-setup/01-updates.md",
-      "simple/04-managing-the-setup/02-monitoring.md",
-      "simple/04-managing-the-setup/03-backups.md",
-      "simple/04-managing-the-setup/04-logging.md",
+    { "Extend the setup" = [
+      "simple-setup/05-extend-the-setup/01-add-an-application-without-authentication/index.md",
+      "simple-setup/05-extend-the-setup/02-add-an-application-with-openid-connect/index.md",
+      "simple-setup/05-extend-the-setup/03-add-an-application-without-openid-connect/index.md",
     ] },
-    "simple/05-going-further.md",
-  ] },
-  { "Advanced" = [
-    "advanced/index.md",
-    { "Hardware" = [
-      "advanced/01-hardware/index.md",
-      "advanced/01-hardware/01-servers.md",
-      "advanced/01-hardware/02-network.md",
-    ] },
-    { "Software" = [
-      "advanced/02-software/index.md",
-      "advanced/02-software/01-hypervisor.md",
-      "advanced/02-software/02-virtual-machines.md",
-      "advanced/02-software/03-containerization.md",
-      "advanced/02-software/04-configuration-management.md",
-    ] },
-    { "Services" = [
-      "advanced/03-services/index.md",
-      "advanced/03-services/01-reverse-proxy.md",
-      "advanced/03-services/02-dns-and-dhcp.md",
-      "advanced/03-services/03-remote-access.md",
-      "advanced/03-services/04-single-sign-on.md",
-    ] },
-    { "Managing the setup" = [
-      "advanced/04-managing-the-setup/index.md",
-      "advanced/04-managing-the-setup/01-continuous-deployment.md",
-      "advanced/04-managing-the-setup/02-updates.md",
-      "advanced/04-managing-the-setup/03-monitoring.md",
-      "advanced/04-managing-the-setup/04-logging.md",
-      "advanced/04-managing-the-setup/05-backups.md",
+    { "Going further" = [
+      "simple-setup/06-going-further/01-next-steps/index.md",
     ] },
   ] },
-  { "Conclusion" = "conclusion/index.md" },
+  { "Advanced setup" = "advanced-setup/index.md" },
+  { "Miscellaneous" = [
+    "miscellaneous/01-luks-and-clevis-cheat-sheet/index.md",
+    "miscellaneous/02-front-panel-leds-cheat-sheet/index.md",
+    "miscellaneous/03-disks-spin-down-cheat-sheet/index.md",
+  ] },
 ]
 
 # extra_css = ["stylesheets/extra.css"]
 # extra_javascript = ["javascripts/extra.js"]
 
 [project.theme]
-custom_dir = "overrides"
-# favicon = "images/favicon.png"
+custom_dir = ".zensical/overrides"
+favicon = "images/favicon.svg"
 language = "en"
 features = [
   "content.action.edit",
   "content.action.view",
   "content.code.annotate",
   "content.code.copy",
-  "content.code.select",
   "content.footnote.tooltips",
   "content.tabs.link",
   "content.tooltips",
   "navigation.expand",
   "navigation.footer",
-  "navigation.indexes",
   "navigation.instant",
   "navigation.instant.prefetch",
   "navigation.instant.progress",
@@ -103,12 +89,9 @@ features = [
   "navigation.tabs",
   "navigation.tabs.sticky",
   "navigation.top",
-  "navigation.tracking",
   "search.highlight",
   "toc.follow",
 ]
-
-# logo = "assets/logo.png"
 
 [project.theme.icon]
 logo = "material/server-security"
@@ -150,6 +133,8 @@ new = "Recently added"
 
 [project.plugins.minify]
 minify_html = true
+
+[project.plugins.glightbox]
 
 [project.markdown_extensions]
 abbr = {}

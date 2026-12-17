@@ -1,0 +1,202 @@
+---
+icon: lucide/arrow-left-right
+---
+
+# Reverse proxy
+
+All the applications are reached through a single entry point: the reverse
+proxy. It receives every request on ports `80` and `443` of the NAS, and
+forwards it to the right application from its domain name (e.g.
+`navidrome.m3w.ch` to Navidrome). The applications are never published on a port
+of the NAS themselves.
+
+The reverse proxy is [Traefik](https://traefik.io/). It reads the configuration
+of each application from the labels of its container, so adding an application
+only changes its own Compose file (see
+[Extend the setup](../../05-extend-the-setup/01-add-an-application-without-authentication/index.md)).
+It also gets the TLS certificates from [Let's Encrypt](https://letsencrypt.org/)
+and renews them automatically, so every application uses HTTPS.
+
+## Get the certificates
+
+Traefik gets a single wildcard certificate for `m3w.ch` and its subdomains. It
+proves the ownership of the domain with a DNS challenge: it creates a temporary
+record in the DNS zone of `m3w.ch`, at its registrar,
+[Infomaniak](https://www.infomaniak.com/). This way, Traefik gets certificates
+without being reachable from the Internet.
+
+Create an API token on Infomaniak (see the
+[lego documentation](https://go-acme.github.io/lego/dns/infomaniak/)) and store
+it in the encrypted secrets of Traefik (`traefik.secrets.env`), as
+`INFOMANIAK_ACCESS_TOKEN`.
+
+Traefik stores the certificates in an `acme.json` file, which must exist and
+only be readable by `root` before Traefik starts:
+
+```bash
+# Create the file of the certificates
+sudo install --directory /srv/apps/traefik/data
+sudo install --mode 0600 --owner root --group root /dev/null /srv/apps/traefik/data/acme.json
+```
+
+## Configure Traefik
+
+The configuration files of Traefik are written in its Compose file
+(`apps/traefik/compose.yaml`), in the `configs` section. Docker Compose replaces
+their `${...}` variables (the domain name, the email address, etc.) with the
+values of the deployment configuration file of the server, so the files do not
+depend on the domain name. A `$${...}` is kept as `${...}` in the file, for
+Traefik or its plugins to replace at runtime (for example, the secrets of the
+authentication plugin).
+
+The static configuration (`traefik_static`) defines where the requests come in
+and where the rest of the configuration is read:
+
+```yaml
+providers:
+  # The applications, from the labels of their container
+  docker:
+    exposedByDefault: false
+    network: traefik_network
+  # The rest of the configuration
+  file:
+    filename: /etc/traefik/traefik_dynamic.yaml
+    watch: true
+
+entryPoints:
+  # HTTP: redirected to HTTPS
+  web:
+    address: ":80"
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+          permanent: true
+
+  # HTTPS, with the wildcard certificate
+  websecure:
+    address: ":443"
+    http:
+      middlewares:
+        - http-strict-transport-security-header@file
+      tls:
+        certResolver: letsencrypt
+        domains:
+          - main: "${TRAEFIK_DOMAIN}"
+            sans:
+              - "*.${TRAEFIK_DOMAIN}"
+
+certificatesResolvers:
+  letsencrypt:
+    acme:
+      email: ${TRAEFIK_ACME_EMAIL}
+      storage: /var/lib/traefik/acme.json
+      dnsChallenge:
+        provider: infomaniak
+        propagation:
+          delayBeforeChecks: 30s
+```
+
+With `exposedByDefault: false`, only the containers with the
+`traefik.enable=true` label are routed.
+
+The dynamic configuration (`traefik_dynamic`) contains what is shared by all the
+applications:
+
+- The `http-strict-transport-security-header` middleware, which tells the
+  browsers to always use HTTPS.
+- The TLS options: TLS 1.2 or later, with modern ciphers only.
+- The authentication middlewares (see
+  [Authentication and authorization](../05-authentication/index.md)).
+- The routes to the applications that are not containers on the network of
+  Traefik, like AdGuard Home (see [DNS and DHCP](../02-dns-and-dhcp/index.md)).
+
+!!! note
+
+    The configuration files are written in the container when it is created.
+    Docker Compose alone does not recreate the container when only their content
+    changes: Doco-CD detects these changes and recreates the container, which
+    restarts Traefik for a few seconds. The certificates are kept in
+    `acme.json`.
+
+## Deploy Traefik
+
+The Compose file of Traefik creates the `traefik_network` network, which the
+applications join to be reached. Traefik must therefore be deployed before the
+other applications.
+
+```yaml
+networks:
+  traefik_network:
+    name: traefik_network
+
+services:
+  traefik:
+    container_name: ${TRAEFIK_CONTAINER_NAME}
+    image: traefik:v3.8
+    command:
+      - --configFile=/etc/traefik/traefik_static.yaml
+    restart: unless-stopped
+    env_file:
+      - traefik.secrets.env
+    # AdGuard Home first, then a public resolver as fallback: at boot, AdGuard
+    # Home may not be started yet and Traefik must resolve `plugins.traefik.io`
+    # to download its plugins (it does not retry afterwards)
+    dns:
+      - 192.168.1.2
+      - 9.9.9.9
+    networks:
+      - traefik_network
+    ports:
+      - 80:80
+      - 443:443
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ${TRAEFIK_DATA_PATH}:/var/lib/traefik
+    configs:
+      - source: traefik_static
+        target: /etc/traefik/traefik_static.yaml
+      - source: traefik_dynamic
+        target: /etc/traefik/traefik_dynamic.yaml
+
+configs:
+  traefik_static:
+    content: |
+      # The static configuration above
+  traefik_dynamic:
+    content: |
+      # The dynamic configuration
+```
+
+```yaml
+---
+# Traefik
+name: traefik
+working_dir: apps/traefik
+environment:
+  TRAEFIK_FQDN: traefik.m3w.ch
+  TRAEFIK_CONTAINER_NAME: traefik
+  TRAEFIK_DATA_PATH: /srv/apps/traefik/data
+  TRAEFIK_DOMAIN: m3w.ch
+  TRAEFIK_ACME_EMAIL: notifications@m3w.ch
+  TRAEFIK_OIDC_PROVIDER_FQDN: auth.m3w.ch
+  TRAEFIK_ADGUARD_HOME_FQDN: adguard.m3w.ch
+  TRAEFIK_ADGUARD_HOME_URL: http://192.168.1.2:8053
+```
+
+The dashboard of Traefik is available at <https://traefik.m3w.ch>, behind the
+login of Pocket ID.
+
+Ports `80` and `443` are not forwarded by the router: the applications are only
+reachable from the local network, or from outside with the VPN (see
+[Remote access](../04-remote-access/index.md)).
+
+To check, <https://traefik.m3w.ch> displays the routers of all the applications,
+and the browser shows a valid certificate for `*.m3w.ch`.
+
+??? info "Resources"
+
+    - [Traefik](https://traefik.io/)
+    - <https://doc.traefik.io/traefik/https/acme/#providers>
+    - <https://go-acme.github.io/lego/dns/infomaniak/>

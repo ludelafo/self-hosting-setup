@@ -61,8 +61,14 @@ endpoints:
     conditions:
       - "[CONNECTED] == true"
 
+  - name: Syncthing (heaspery)
+    url: https://syncthing-heaspery.m3w.ch
+    <<: *internal-defaults
+    conditions:
+      - "[STATUS] == 401"
+
   - name: Syncthing (ludelafo)
-    url: https://syncthing.ludelafo.m3w.ch
+    url: https://syncthing-ludelafo.m3w.ch
     <<: *internal-defaults
     conditions:
       - "[STATUS] == 401"
@@ -90,6 +96,16 @@ external-endpoints:
   - name: resticprofile (ludelafo)
     group: Internal
     token: ${GATUS_RESTICPROFILE_LUDELAFO_TOKEN}
+    heartbeat:
+      # Automatically create a failure if no update is received within the time internal
+      interval: 24h
+    alerts:
+      - type: telegram
+        minimum-reminder-interval: 12h
+
+  - name: resticprofile (heaspery)
+    group: Internal
+    token: ${GATUS_RESTICPROFILE_HEASPERY_TOKEN}
     heartbeat:
       # Automatically create a failure if no update is received within the time internal
       interval: 24h
