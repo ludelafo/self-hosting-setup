@@ -124,15 +124,16 @@ environment:
   RESTICPROFILE_STORAGE_PATH: /srv/storage/private/ludelafo
   RESTICPROFILE_BACKUPS_PATH: /srv/backups/ludelafo
 
----
-# resticprofile (heaspery)
-name: resticprofile-heaspery
-working_dir: apps/resticprofile
-environment:
-  RESTICPROFILE_USER: heaspery
-  RESTICPROFILE_CONTAINER_NAME: resticprofile-heaspery
-  RESTICPROFILE_STORAGE_PATH: /srv/storage/private/heaspery
-  RESTICPROFILE_BACKUPS_PATH: /srv/backups/heaspery
+
+# ---
+# # resticprofile (heaspery)
+# name: resticprofile-heaspery
+# working_dir: apps/resticprofile
+# environment:
+#   RESTICPROFILE_USER: heaspery
+#   RESTICPROFILE_CONTAINER_NAME: resticprofile-heaspery
+#   RESTICPROFILE_STORAGE_PATH: /srv/storage/private/heaspery
+#   RESTICPROFILE_BACKUPS_PATH: /srv/backups/heaspery
 
 ---
 # Samba

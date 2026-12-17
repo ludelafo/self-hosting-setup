@@ -26,7 +26,7 @@ configs:
           exposedByDefault: false
           network: traefik_network
         file:
-          filename: /etc/traefik/traefik_dynamic.yaml
+          filename: /etc/traefik/dynamic.yaml
           watch: true
 
       entryPoints:
@@ -43,7 +43,7 @@ configs:
           address: ":443"
           http:
             middlewares:
-              - http-strict-transport-security-header@file
+              - strict-transport-security@file
             tls:
               certResolver: letsencrypt
               domains:
@@ -154,7 +154,7 @@ services:
     container_name: ${TRAEFIK_CONTAINER_NAME}
     image: traefik:v3.8
     command:
-      - --configFile=/etc/traefik/traefik_static.yaml
+      - --configFile=/etc/traefik/static.yaml
     restart: unless-stopped
     env_file:
       - traefik.secrets.env
@@ -175,9 +175,9 @@ services:
       - ${TRAEFIK_DATA_PATH}:/var/lib/traefik
     configs:
       - source: traefik_static
-        target: /etc/traefik/traefik_static.yaml
+        target: /etc/traefik/static.yaml
       - source: traefik_dynamic
-        target: /etc/traefik/traefik_dynamic.yaml
+        target: /etc/traefik/dynamic.yaml
     healthcheck:
       test: ["CMD", "traefik", "healthcheck", "--ping"]
       start_period: 5s
