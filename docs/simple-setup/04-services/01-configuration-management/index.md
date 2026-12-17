@@ -58,7 +58,7 @@ separated by `---`. The settings that differ between the servers (the target,
 the paths, etc.) are set in the Doco-CD stack of each file, so each instance
 updates itself with its own settings:
 
-```yaml
+``` yaml
 # Doco-CD
 name: doco-cd
 working_dir: apps/doco-cd
@@ -95,7 +95,7 @@ Create a key on each server and each computer that needs to read or edit the
 secrets. On a server, the key is stored at the `DOCO_CD_SOPS_AGE_KEY_PATH` path
 of its deployment configuration file:
 
-```bash
+``` bash
 # Create the key pair (the public key is displayed)
 age-keygen -o <path to the private key>
 
@@ -115,7 +115,7 @@ file at the root of the repository.
 
 With `sops` and a personal key:
 
-```bash
+``` bash
 # Encrypt a new secrets file in place (the keys come from .sops.yaml)
 sops encrypt --in-place apps/my-application/my-application.secrets.env
 
@@ -132,7 +132,7 @@ sops updatekeys **/*.secrets.env
 Before committing, check that no secrets file is left unencrypted (this command
 must not display anything):
 
-```bash
+``` bash
 grep -L 'ENC\[' **/*.secrets.env
 ```
 
@@ -155,7 +155,7 @@ stack.
 On the server, with the values of the Doco-CD stack of its deployment
 configuration file:
 
-```bash
+``` bash
 # Bootstrap Doco-CD. Use the same version as `apps/doco-cd/compose.yaml`
 # (https://github.com/kimdre/doco-cd/releases) and the target of the server.
 docker run --rm \
@@ -178,7 +178,7 @@ This is only done once per server, never again.
 To deploy a new application, add a new document (separated by `---`) to the
 deployment configuration file of the server:
 
-```yaml
+``` yaml
 ---
 # My application
 name: my-application
@@ -213,7 +213,7 @@ After pushing the branch, deploy it from the server. The Doco-CD image has no
 shell nor HTTP client: a temporary curl container shares the network of Doco-CD
 to reach the API (the request waits until the deployment ends):
 
-```bash
+``` bash
 docker run --rm --network container:doco-cd \
   curlimages/curl:8.23.0 \
   --request POST \
@@ -232,10 +232,10 @@ nothing to revert. However, the branch stays deployed until `main` moves on:
   again at the next poll.
 - To go back to `main` without merging, push an empty commit to `main`:
 
-  ```bash
-  git commit --allow-empty -m "Redeploy main"
-  git push
-  ```
+``` bash
+git commit --allow-empty -m "Redeploy main"
+git push
+```
 
 - If the branch is behind `main`, deploying it temporarily removes the newer
   commits of `main` until the next poll. Rebase the branch on `main` first to
@@ -248,8 +248,8 @@ nothing to revert. However, the branch stays deployed until `main` moves on:
     - [Doco-CD](https://doco.cd)
     - [Doco-CD - Deploy settings](https://doco.cd/latest/Deploy-Settings/)
     - [Doco-CD - Poll settings](https://doco.cd/latest/Poll-Settings/)
-    - [Doco-CD - Encryption with SOPS](https://doco.cd/latest/advanced-setup/Encryption/)
-    - [Doco-CD - Self-updating](https://doco.cd/latest/advanced-setup/Self-Updating/)
+    - [Doco-CD - Encryption with SOPS](https://doco.cd/latest/Advanced/Encryption/)
+    - [Doco-CD - Self-updating](https://doco.cd/latest/Advanced/Self-Updating/)
     - [Doco-CD - REST API](https://doco.cd/latest/Endpoints/REST-API/)
     - [SOPS](https://getsops.io)
     - [age](https://age-encryption.org)
