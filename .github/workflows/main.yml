@@ -2,8 +2,8 @@ name: ludelafo's self-hosting setup GitHub Actions Workflow
 
 on:
   push:
-    # branches:
-    #   - main
+    branches:
+      - main
 
 permissions:
   contents: read
