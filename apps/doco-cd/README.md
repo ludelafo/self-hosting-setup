@@ -57,8 +57,7 @@ configuration file, in this directory (`DEPLOY_CONFIG_BASE_DIR` in
 [poll configuration](https://doco.cd/latest/Poll-Settings/) of the instance
 (`target: nas` reads `.doco-cd.nas.yaml`):
 
-- `nas.m3w.ch`: reads [`.doco-cd.nas.yaml`](.doco-cd.nas.yaml) (target
-  `nas`).
+- `nas.m3w.ch`: reads [`.doco-cd.nas.yaml`](.doco-cd.nas.yaml) (target `nas`).
 - `offsite.m3w.ch`: reads [`.doco-cd.offsite.yaml`](.doco-cd.offsite.yaml)
   (target `offsite`).
 
@@ -119,9 +118,9 @@ an application, and loaded with `env_file` in the Compose file. They are
 committed **encrypted**: SOPS encrypts the values, the variable names stay
 readable.
 
-In the development container (or anywhere with `sops` and the personal key), from
-the root of the repository. `sops` does not find `.sops.yaml` by itself: its path
-is given by the `SOPS_CONFIG` environment variable, already set in the
+In the development container (or anywhere with `sops` and the personal key),
+from the root of the repository. `sops` does not find `.sops.yaml` by itself:
+its path is given by the `SOPS_CONFIG` environment variable, already set in the
 development container:
 
 ```bash
@@ -164,8 +163,8 @@ repository, deploys every stack of the deployment configuration file of the host
 from the `compose.yaml` file of this directory.
 
 In a terminal on the host, run the following commands (once per host, never
-again). The values are the ones of the NAS. On another host, use the values of its
-doco-cd stack: its target (e.g. `offsite`), `DOCO_CD_DATA_PATH` and
+again). The values are the ones of the NAS. On another host, use the values of
+its doco-cd stack: its target (e.g. `offsite`), `DOCO_CD_DATA_PATH` and
 `DOCO_CD_SOPS_AGE_KEY_PATH` (the age key must already exist at this path):
 
 ```bash
@@ -175,7 +174,7 @@ doco-cd stack: its target (e.g. `offsite`), `DOCO_CD_DATA_PATH` and
 # `GIT_ACCESS_TOKEN`).
 docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
-  -v /srv/apps/doco-cd/data:/data \
+  -v /srv/apps/doco-cd:/data \
   -v /srv/apps/doco-cd/secrets/sops_age_key.txt:/run/secrets/sops_age_key:ro \
   -e SOPS_AGE_KEY_FILE=/run/secrets/sops_age_key \
   -e DEPLOY_CONFIG_BASE_DIR=/apps/doco-cd \
