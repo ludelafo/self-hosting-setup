@@ -25,12 +25,6 @@ endpoints:
     conditions:
       - "[STATUS] == 200"
 
-  - name: FrankenPHP
-    url: https://web.m3w.ch
-    <<: *internal-defaults
-    conditions:
-      - "[STATUS] < 500"
-
   - name: Navidrome
     url: https://navidrome.m3w.ch
     <<: *internal-defaults
@@ -61,11 +55,11 @@ endpoints:
     conditions:
       - "[CONNECTED] == true"
 
-  - name: Syncthing (heaspery)
-    url: https://syncthing-heaspery.m3w.ch
-    <<: *internal-defaults
-    conditions:
-      - "[STATUS] == 401"
+  # - name: Syncthing (heaspery)
+  #   url: https://syncthing-heaspery.m3w.ch
+  #   <<: *internal-defaults
+  #   conditions:
+  #     - "[STATUS] == 401"
 
   - name: Syncthing (ludelafo)
     url: https://syncthing-ludelafo.m3w.ch
@@ -103,12 +97,12 @@ external-endpoints:
       - type: telegram
         minimum-reminder-interval: 12h
 
-  - name: resticprofile (heaspery)
-    group: Internal
-    token: ${GATUS_RESTICPROFILE_HEASPERY_TOKEN}
-    heartbeat:
-      # Automatically create a failure if no update is received within the time internal
-      interval: 24h
-    alerts:
-      - type: telegram
-        minimum-reminder-interval: 12h
+  # - name: resticprofile (heaspery)
+  #   group: Internal
+  #   token: ${GATUS_RESTICPROFILE_HEASPERY_TOKEN}
+  #   heartbeat:
+  #     # Automatically create a failure if no update is received within the time internal
+  #     interval: 24h
+  #   alerts:
+  #     - type: telegram
+  #       minimum-reminder-interval: 12h
