@@ -5,7 +5,7 @@ networks:
 services:
   frankenphp:
     container_name: ${FRANKENPHP_CONTAINER_NAME}
-    image: dunglas/frankenphp:1.14.1-php8.5-alpine
+    image: dunglas/frankenphp:1.14.2-php8.5-alpine
     restart: unless-stopped
     environment:
       # Serve plain HTTP only, TLS is terminated by Traefik
