@@ -5,7 +5,7 @@ networks:
 services:
   syncthing:
     container_name: ${SYNCTHING_CONTAINER_NAME}
-    image: syncthing/syncthing:2.1
+    image: syncthing/syncthing:2.2
     restart: unless-stopped
     env_file:
       - syncthing.env
