@@ -1,7 +1,7 @@
 services:
   adguard-home:
     container_name: ${ADGUARD_HOME_CONTAINER_NAME}
-    image: adguard/adguardhome:v1.0.1
+    image: adguard/adguardhome:v1.0.2
     restart: unless-stopped
     network_mode: host
     volumes:
