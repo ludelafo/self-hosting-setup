@@ -7,8 +7,17 @@ services:
     container_name: ${POCKET_ID_CONTAINER_NAME}
     image: ghcr.io/pocket-id/pocket-id:v2.19
     restart: unless-stopped
+    user: ${POCKET_ID_UID}:${POCKET_ID_GID}
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    pids_limit: 256
     env_file:
-      - pocket-id.env
       - pocket-id.secrets.env
     environment:
       - APP_URL=https://${POCKET_ID_FQDN}

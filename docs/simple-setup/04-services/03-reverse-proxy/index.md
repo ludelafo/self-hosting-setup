@@ -31,12 +31,14 @@ it in the encrypted secrets of Traefik (`traefik.secrets.env`), as
 `INFOMANIAK_ACCESS_TOKEN`.
 
 Traefik stores the certificates in an `acme.json` file, which must exist and
-only be readable by `root` before Traefik starts:
+only be readable by the user of Traefik (UID `2006`, see
+[Users of the applications](../../03-software/06-users-and-groups/index.md#users-of-the-applications))
+before Traefik starts:
 
 ```bash
 # Create the file of the certificates
-sudo install --directory /srv/apps/traefik/data
-sudo install --mode 0600 --owner root --group root /dev/null /srv/apps/traefik/data/acme.json
+sudo install --directory --owner 2006 --group 2006 /srv/apps/traefik/data
+sudo install --mode 0600 --owner 2006 --group 2006 /dev/null /srv/apps/traefik/data/acme.json
 ```
 
 ## Configure Traefik
@@ -227,6 +229,15 @@ services:
     command:
       - --configFile=/etc/traefik/traefik_static.yaml
     restart: unless-stopped
+    # Its own user, without root (see Harden the containers)
+    user: ${TRAEFIK_UID}:${TRAEFIK_GID}
+    # Listen on ports 80 and 443 without root (only inside the container)
+    sysctls:
+      - net.ipv4.ip_unprivileged_port_start=0
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     env_file:
       - traefik.secrets.env
     # AdGuard Home first, then a public resolver as fallback: at boot, AdGuard
@@ -273,6 +284,8 @@ working_dir: apps/traefik
 environment:
   TRAEFIK_FQDN: traefik.m3w.ch
   TRAEFIK_CONTAINER_NAME: traefik
+  TRAEFIK_UID: "2006"
+  TRAEFIK_GID: "2006"
   TRAEFIK_SOCKET_PROXY_CONTAINER_NAME: traefik-socket-proxy
   TRAEFIK_DOCKER_GID: "973"
   TRAEFIK_DATA_PATH: /srv/apps/traefik/data

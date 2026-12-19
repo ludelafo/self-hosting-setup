@@ -8,9 +8,6 @@ services:
     image: deluan/navidrome:0.65.0
     restart: unless-stopped
     user: ${NAVIDROME_UID}:${NAVIDROME_GID}
-    group_add:
-      # `users` group of the host, to read the media shared by the users
-      - "100"
     read_only: true
     tmpfs:
       - /tmp

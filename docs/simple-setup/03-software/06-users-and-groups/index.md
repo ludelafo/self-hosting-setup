@@ -114,12 +114,19 @@ the whole server.
 | Dynacat     | `2003:2003` | none                           |
 | Beszel hub  | `2004:2004` | `/srv/apps/beszel/beszel_data` |
 | Navidrome   | `2005:2005` | `/srv/apps/navidrome/config`   |
+| Traefik     | `2006:2006` | `/srv/apps/traefik/data`       |
+| Pocket ID   | `2007:2007` | `/srv/apps/pocket-id/data`     |
+| qBittorrent | `2008:100`  | `/srv/apps/qbittorrent/config` |
+| Minecraft   | `2009:2009` | none (not deployed)            |
 
 The UID and GID of each application are set in the deployment configuration file
 of the server (e.g. `GATUS_UID` and `GATUS_GID`, see
 [Deployment configuration files](../../04-services/01-configuration-management/index.md#deployment-configuration-files)).
-Navidrome is also a member of the `users` group (GID `100`), to read the media
-shared by the users.
+qBittorrent has the `users` group as main group, and writes its downloads in the
+public share with the umask `002`: the users can move or delete them.
+
+Syncthing is the exception: it synchronizes the files of a user, so it runs as
+this user (e.g. `ludelafo`, `1001:100`).
 
 The data directory of an application must belong to its user. Give it to the
 user before deploying the application for the first time, or before deploying it

@@ -168,9 +168,11 @@ the calls the agent needs (list and inspect the containers, read their
 statistics and logs, inspect the images to check for updates), as for Traefik
 (see
 [Access Docker through a socket proxy](../03-reverse-proxy/index.md#access-docker-through-a-socket-proxy)).
-The agent uses the network of the NAS, so it cannot join a private network with
-the proxy: the proxy has no network (`network_mode: none`) and exposes a Unix
-socket instead, in a small in-memory volume shared with the agent only:
+Unlike Traefik and Dynacat, the agent uses the network of the NAS, so it cannot
+share a private network with the proxy, and a TCP port would be reachable by any
+process or container of the NAS. The proxy has no network (`network_mode: none`)
+and exposes a Unix socket instead, in a small in-memory volume shared with the
+agent only:
 
 ```yaml
 beszel-socket-proxy:

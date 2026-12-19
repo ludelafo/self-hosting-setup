@@ -87,6 +87,8 @@ environment:
 # working_dir: apps/minecraft-server
 # environment:
 #   MINECRAFT_SERVER_CONTAINER_NAME: minecraft-server
+#   MINECRAFT_SERVER_UID: "2009"
+#   MINECRAFT_SERVER_GID: "2009"
 #   MINECRAFT_SERVER_DATA_PATH: /srv/apps/minecraft-server/data
 
 ---
@@ -116,6 +118,8 @@ working_dir: apps/pocket-id
 environment:
   POCKET_ID_FQDN: auth.m3w.ch
   POCKET_ID_CONTAINER_NAME: pocket-id
+  POCKET_ID_UID: "2007"
+  POCKET_ID_GID: "2007"
   POCKET_ID_DATA_PATH: /srv/apps/pocket-id/data
 
 ---
@@ -125,6 +129,8 @@ working_dir: apps/qbittorrent
 environment:
   QBITTORRENT_FQDN: qbittorrent.m3w.ch
   QBITTORRENT_CONTAINER_NAME: qbittorrent
+  QBITTORRENT_UID: "2008"
+  QBITTORRENT_GID: "100"
   QBITTORRENT_CONFIG_PATH: /srv/apps/qbittorrent/config
   QBITTORRENT_DOWNLOADS_PATH: /srv/storage/public
 
@@ -196,6 +202,8 @@ working_dir: apps/traefik
 environment:
   TRAEFIK_FQDN: traefik.m3w.ch
   TRAEFIK_CONTAINER_NAME: traefik
+  TRAEFIK_UID: "2006"
+  TRAEFIK_GID: "2006"
   # Docker socket proxy
   TRAEFIK_SOCKET_PROXY_CONTAINER_NAME: traefik-socket-proxy
   TRAEFIK_DOCKER_GID: "973"

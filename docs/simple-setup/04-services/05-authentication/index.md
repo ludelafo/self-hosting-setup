@@ -20,12 +20,12 @@ Pocket ID is behind the reverse proxy (`TRUST_PROXY=true`), and its data is
 encrypted with a key stored in its encrypted secrets (`pocket-id.secrets.env`,
 as `ENCRYPTION_KEY`):
 
-``` bash
+```bash
 # Create the encryption key of Pocket ID
 openssl rand -base64 32
 ```
 
-``` yaml
+```yaml
 networks:
   traefik_pocket-id_network:
     external: true
@@ -35,8 +35,16 @@ services:
     container_name: ${POCKET_ID_CONTAINER_NAME}
     image: ghcr.io/pocket-id/pocket-id:v2.19
     restart: unless-stopped
+    # Its own user, without root (see Harden the containers)
+    user: ${POCKET_ID_UID}:${POCKET_ID_GID}
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     env_file:
-      - pocket-id.env
       - pocket-id.secrets.env
     environment:
       - APP_URL=https://${POCKET_ID_FQDN}
@@ -49,7 +57,7 @@ services:
       - ${POCKET_ID_DATA_PATH}:/app/data
 ```
 
-``` yaml
+```yaml
 ---
 # Pocket ID
 name: pocket-id
@@ -57,6 +65,8 @@ working_dir: apps/pocket-id
 environment:
   POCKET_ID_FQDN: auth.m3w.ch
   POCKET_ID_CONTAINER_NAME: pocket-id
+  POCKET_ID_UID: "2007"
+  POCKET_ID_GID: "2007"
   POCKET_ID_DATA_PATH: /srv/apps/pocket-id/data
 ```
 
@@ -86,7 +96,7 @@ encrypted secrets of Traefik (`traefik.secrets.env`). The middlewares are
 defined in the dynamic configuration of Traefik (`traefik_dynamic` in
 `apps/traefik/compose.yaml`):
 
-``` yaml
+```yaml
 http:
   middlewares:
     # Any user authenticated with Pocket ID. Its settings are reused by the

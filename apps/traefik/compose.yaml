@@ -231,6 +231,21 @@ services:
     command:
       - --configFile=/etc/traefik/static.yaml
     restart: unless-stopped
+    user: ${TRAEFIK_UID}:${TRAEFIK_GID}
+    sysctls:
+      # Listen on ports 80 and 443 without root (only inside the container)
+      - net.ipv4.ip_unprivileged_port_start=0
+    # No `read_only`: Docker Compose cannot write the `configs` above (with
+    # `content`) in a read-only container. As Traefik runs without root and
+    # without capabilities, it cannot change the files of its image anyway.
+    tmpfs:
+      - /plugins-storage:uid=${TRAEFIK_UID},gid=${TRAEFIK_GID},mode=0700
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    pids_limit: 256
     env_file:
       - traefik.secrets.env
     # AdGuard Home first, then a public resolver as fallback: at boot, AdGuard

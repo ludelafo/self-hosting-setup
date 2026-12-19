@@ -10,11 +10,18 @@ services:
     container_name: ${SYNCTHING_CONTAINER_NAME}
     image: syncthing/syncthing:2.2
     restart: unless-stopped
+    user: ${SYNCTHING_PUID}:${SYNCTHING_PGID}
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    pids_limit: 256
     env_file:
       - syncthing.env
-    environment:
-      - PUID=${SYNCTHING_PUID}
-      - PGID=${SYNCTHING_PGID}
     networks:
       - traefik_syncthing_network
     expose:

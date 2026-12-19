@@ -108,6 +108,10 @@ Not every application supports all of them: an application that needs `root`
 (e.g. to manage the network) keeps it, with only the capabilities it needs. The
 users of the applications are listed in
 [Users and groups](../06-users-and-groups/index.md#users-of-the-applications).
+Traefik has no read-only file system, as Docker Compose cannot write the
+configuration files defined in a Compose file (`configs` with `content`) in a
+read-only container; as it runs without `root` and without capabilities, it
+cannot change the files of its image anyway.
 
 When an application does not start after a change, its logs
 (`docker logs <container>`) tell what is missing:

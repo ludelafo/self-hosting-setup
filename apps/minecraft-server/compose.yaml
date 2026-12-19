@@ -7,6 +7,16 @@ services:
     container_name: ${MINECRAFT_SERVER_CONTAINER_NAME}
     image: itzg/minecraft-server:2026.11.0-java25
     restart: unless-stopped
+    user: ${MINECRAFT_SERVER_UID}:${MINECRAFT_SERVER_GID}
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 3g
+    pids_limit: 512
     env_file:
       - minecraft-server.env
     environment:
