@@ -121,6 +121,18 @@ file, in the `apps/doco-cd` directory.
 
 ### Manage the secrets
 
+The secrets are stored in two kinds of encrypted files:
+
+- `*.secrets.env`: environment variables, loaded with `env_file` in the Compose
+  file.
+- `*.secret`: a single value, mounted as a file in the container with the
+  `secrets` of the Compose file (in `/run/secrets/<name>`). The application
+  reads it through a variable ending with `_FILE` (e.g.
+  `ENCRYPTION_KEY_FILE=/run/secrets/encryption_key`). Unlike an environment
+  variable, the value does not appear in `docker inspect`, which the socket
+  proxies of Traefik and Beszel allow. They are used for the applications that
+  support `_FILE` variables.
+
 With `sops` and a personal key, from the root of the repository. The
 `SOPS_CONFIG` environment variable gives the path of `.sops.yaml` (it is already
 set in the development container):
@@ -138,15 +150,24 @@ sops edit apps/my-application/my-application.secrets.env
 # Display the decrypted content
 sops decrypt apps/my-application/my-application.secrets.env
 
+# Create a secret file (one value, mounted as a Docker secret) from a value
+# typed in the terminal, without writing it unencrypted on the disk
+read -rs VALUE && printf '%s' "$VALUE" \
+  | sops encrypt --filename-override apps/my-application/my-application.my-secret.secret /dev/stdin \
+  > apps/my-application/my-application.my-secret.secret && unset VALUE
+
+# Edit or display a secret file, as the other secrets
+sops edit apps/my-application/my-application.my-secret.secret
+
 # Re-encrypt all the secrets after adding or removing a key in .sops.yaml
-sops updatekeys **/*.secrets.env
+sops updatekeys **/*.secrets.env **/*.secret
 ```
 
 Before committing, check that no secrets file is left unencrypted (this command
 must not display anything):
 
 ``` bash
-grep -L 'ENC\[' **/*.secrets.env
+grep -L 'ENC\[' **/*.secrets.env **/*.secret
 ```
 
 Doco-CD detects the encrypted files by their content and decrypts them with the

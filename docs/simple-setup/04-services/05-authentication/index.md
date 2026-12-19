@@ -17,18 +17,25 @@ available at <https://auth.m3w.ch>.
 ## Deploy Pocket ID
 
 Pocket ID is behind the reverse proxy (`TRUST_PROXY=true`), and its data is
-encrypted with a key stored in its encrypted secrets (`pocket-id.secrets.env`,
-as `ENCRYPTION_KEY`):
+encrypted with a key stored in an encrypted secret file
+(`pocket-id.encryption-key.secret`), which Pocket ID reads with
+`ENCRYPTION_KEY_FILE`:
 
 ```bash
-# Create the encryption key of Pocket ID
-openssl rand -base64 32
+# Create the encryption key of Pocket ID, encrypted with SOPS
+openssl rand -base64 32 | tr -d '\n' \
+  | sops encrypt --filename-override apps/pocket-id/pocket-id.encryption-key.secret /dev/stdin \
+  > apps/pocket-id/pocket-id.encryption-key.secret
 ```
 
 ```yaml
 networks:
   traefik_pocket-id_network:
     external: true
+
+secrets:
+  encryption_key:
+    file: pocket-id.encryption-key.secret
 
 services:
   pocket-id:
@@ -44,11 +51,12 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
-    env_file:
-      - pocket-id.secrets.env
+    secrets:
+      - encryption_key
     environment:
       - APP_URL=https://${POCKET_ID_FQDN}
       - TRUST_PROXY=true
+      - ENCRYPTION_KEY_FILE=/run/secrets/encryption_key
     networks:
       - traefik_pocket-id_network
     expose:

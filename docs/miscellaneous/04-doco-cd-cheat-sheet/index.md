@@ -50,13 +50,13 @@ reachable from inside the network of the Doco-CD container. The Doco-CD image
 has no shell nor HTTP client: a temporary curl container shares its network to
 reach the API on `localhost`.
 
-The API key is stored encrypted in `apps/doco-cd/doco-cd.secrets.env`
-(`API_KEYS`). It only allows to trigger polls and read their results. On the
-server, it can be read from the environment of the Doco-CD container:
+The API key is stored encrypted in `apps/doco-cd/doco-cd.api-keys.secret`. It
+only allows to trigger polls and read their results. On the server, it can be
+read from the secret mounted in the Doco-CD container:
 
 ```bash
 # Display the API keys of Doco-CD (the value after `key:`)
-docker inspect doco-cd --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -A 5 '^API_KEYS='
+docker cp doco-cd:/run/secrets/api_keys - | tar --extract --to-stdout
 ```
 
 Define a shell function to call the API, for the current terminal session:

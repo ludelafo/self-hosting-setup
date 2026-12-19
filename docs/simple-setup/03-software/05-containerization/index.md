@@ -56,17 +56,28 @@ docker compose version
 
     Docker only supports firewall rules created with `iptables` (`iptables-nft` or `iptables-legacy`) and added to the `DOCKER-USER` chain. Rules created directly with `nft` are not supported once Docker is installed. See [Firewall](../04-firewall/index.md) and the [Docker documentation](https://docs.docker.com/engine/network/packet-filtering-firewalls/).
 
-## Send the logs to journald
+## Configure Docker
 
-By default, Docker stores the logs of the containers in its own files. They are
-sent to journald instead, so the logs of the containers and of the system are in
-the same place:
+The configuration of Docker (`/etc/docker/daemon.json`) changes three defaults:
+
+- `log-driver`: by default, Docker stores the logs of the containers in its own
+  files. They are sent to journald instead, so the logs of the containers and of
+  the system are in the same place.
+- `no-new-privileges`: the processes of every container cannot gain more
+  privileges (e.g. with `setuid` programs), including the containers started
+  outside of the repository (e.g. the bootstrap of Doco-CD or a test container).
+  The Compose files also set it for each application (see
+  [Harden the containers](#harden-the-containers)).
+- `live-restore`: the containers keep running while Docker restarts (e.g. during
+  an update of Docker).
 
 ```bash
-# Send the containers logs to journald
+# Configure Docker
 sudo tee /etc/docker/daemon.json > /dev/null << 'EOF'
 {
-  "log-driver": "journald"
+  "log-driver": "journald",
+  "no-new-privileges": true,
+  "live-restore": true
 }
 EOF
 
@@ -75,7 +86,16 @@ sudo systemctl enable docker
 sudo systemctl restart docker
 ```
 
-To check, `docker info --format '{{.LoggingDriver}}'` displays `journald`.
+To check, the following command displays `journald true` and the security
+options, including `name=no-new-privileges`:
+
+```bash
+docker info --format '{{.LoggingDriver}} {{.LiveRestoreEnabled}} {{.SecurityOptions}}'
+```
+
+!!! note
+
+    On a server that already runs containers, this restart of Docker still stops them: `live-restore` only applies from the next restart. They start again by themselves (`restart: unless-stopped`).
 
 ## Harden the containers
 

@@ -1,8 +1,11 @@
 secrets:
-  # The age private key used to decrypt the `*.secrets.env` files with SOPS.
-  # It must never be stored in the repository.
+  # The age private key used to decrypt the secrets with SOPS. It must never be
+  # stored in the repository.
   sops_age_key:
     file: ${DOCO_CD_SOPS_AGE_KEY_PATH}
+  # The keys of the API (encrypted with SOPS)
+  api_keys:
+    file: doco-cd.api-keys.secret
 
 services:
   doco-cd:
@@ -27,13 +30,15 @@ services:
       - no-new-privileges:true
     mem_limit: 512m
     pids_limit: 256
-    environment:
-      POLL_CONFIG: ${DOCO_CD_POLL_CONFIG}
     env_file:
       - doco-cd.env
-      - doco-cd.secrets.env
+    environment:
+      POLL_CONFIG: ${DOCO_CD_POLL_CONFIG}
+      SOPS_AGE_KEY_FILE: /run/secrets/sops_age_key
+      API_KEYS_FILE: /run/secrets/api_keys
     secrets:
       - sops_age_key
+      - api_keys
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ${DOCO_CD_DATA_PATH}:/data

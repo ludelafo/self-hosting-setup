@@ -118,6 +118,10 @@ an application, and loaded with `env_file` in the Compose file. They are
 committed **encrypted**: SOPS encrypts the values, the variable names stay
 readable.
 
+When the application supports variables ending with `_FILE`, a secret is stored
+alone in a `*.secret` file instead, mounted with the `secrets` of the Compose
+file (in `/run/secrets/<name>`), so it does not appear in `docker inspect`.
+
 In the development container (or anywhere with `sops` and the personal key),
 from the root of the repository. `sops` does not find `.sops.yaml` by itself:
 its path is given by the `SOPS_CONFIG` environment variable, already set in the
@@ -136,15 +140,24 @@ sops edit apps/my-application/my-application.secrets.env
 # Display the decrypted content
 sops decrypt apps/my-application/my-application.secrets.env
 
+# Create a secret file (one value, mounted as a Docker secret) from a value
+# typed in the terminal, without writing it unencrypted on the disk
+read -rs VALUE && printf '%s' "$VALUE" \
+  | sops encrypt --filename-override apps/my-application/my-application.my-secret.secret /dev/stdin \
+  > apps/my-application/my-application.my-secret.secret && unset VALUE
+
+# Edit or display a secret file, as the other secrets
+sops edit apps/my-application/my-application.my-secret.secret
+
 # Re-encrypt all the secrets after adding or removing a key in .sops.yaml
-sops updatekeys **/*.secrets.env
+sops updatekeys **/*.secrets.env **/*.secret
 ```
 
 Before committing, check that no secrets file is left unencrypted (this command
 must not display anything):
 
 ```bash
-grep -L 'ENC\[' **/*.secrets.env
+grep -L 'ENC\[' **/*.secrets.env **/*.secret
 ```
 
 doco-cd detects the encrypted files by their content and decrypts them with the
@@ -228,8 +241,8 @@ The API is not published on the host nor through Traefik: it is only reachable
 from inside the network namespace of the doco-cd container. Calling it requires
 access to Docker on the host, which already allows to do anything doco-cd can.
 
-The API is enabled by the API key stored in the `doco-cd.secrets.env` file. The
-key only allows to trigger polls and read their results (`poll:trigger`,
+The API is enabled by the API key stored in the `doco-cd.api-keys.secret` file.
+The key only allows to trigger polls and read their results (`poll:trigger`,
 `runs:read`, `jobs:read`).
 
 Push the branch, then deploy it from a terminal on the host. The doco-cd image

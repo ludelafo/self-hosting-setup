@@ -2,6 +2,11 @@ networks:
   traefik_pocket-id_network:
     external: true
 
+secrets:
+  # The key that encrypts the data of Pocket ID (encrypted with SOPS)
+  encryption_key:
+    file: pocket-id.encryption-key.secret
+
 services:
   pocket-id:
     container_name: ${POCKET_ID_CONTAINER_NAME}
@@ -17,11 +22,12 @@ services:
       - no-new-privileges:true
     mem_limit: 256m
     pids_limit: 256
-    env_file:
-      - pocket-id.secrets.env
     environment:
       - APP_URL=https://${POCKET_ID_FQDN}
       - TRUST_PROXY=true
+      - ENCRYPTION_KEY_FILE=/run/secrets/encryption_key
+    secrets:
+      - encryption_key
     networks:
       - traefik_pocket-id_network
     expose:
