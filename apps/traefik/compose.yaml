@@ -148,17 +148,50 @@ configs:
             minVersion: VersionTLS13
 
 networks:
+  # Network of Traefik for its own access to the outside (Let's Encrypt, its
+  # plugins, Pocket ID). The applications still on it are moved to their own
+  # network below.
   traefik_network:
     name: traefik_network
+  # One network per application, shared by Traefik and this application only:
+  # the applications cannot reach each other (some of them, like qBittorrent and
+  # Syncthing, rely on the authentication of Traefik). The applications join
+  # their network as `external`, so Traefik must be deployed first. A network
+  # is `internal` (no access to the outside) when its application does not need
+  # it.
+  traefik_beszel_network:
+    name: traefik_beszel_network
+  traefik_dynacat_network:
+    name: traefik_dynacat_network
+  traefik_frankenphp_network:
+    name: traefik_frankenphp_network
+    internal: true
+  traefik_gatus_network:
+    name: traefik_gatus_network
+  traefik_minecraft-server_network:
+    name: traefik_minecraft-server_network
+  traefik_navidrome_network:
+    name: traefik_navidrome_network
+  traefik_plantuml_network:
+    name: traefik_plantuml_network
+    internal: true
+  traefik_pocket-id_network:
+    name: traefik_pocket-id_network
+  traefik_qbittorrent_network:
+    name: traefik_qbittorrent_network
+  traefik_syncthing-heaspery_network:
+    name: traefik_syncthing-heaspery_network
+  traefik_syncthing-ludelafo_network:
+    name: traefik_syncthing-ludelafo_network
+  traefik_wg-easy_network:
+    name: traefik_wg-easy_network
+    internal: true
   # Private network between Traefik and its Docker socket proxy only (no access
   # to the outside)
   traefik_socket_proxy_network:
     internal: true
 
 services:
-  # Read-only access to the Docker API for the Docker provider of Traefik,
-  # instead of mounting the Docker socket in Traefik (exposed to the internet)
-  # https://github.com/wollomatic/socket-proxy
   traefik-socket-proxy:
     container_name: ${TRAEFIK_SOCKET_PROXY_CONTAINER_NAME}
     image: wollomatic/socket-proxy:1.14.0
@@ -209,8 +242,22 @@ services:
     depends_on:
       - traefik-socket-proxy
     networks:
-      - traefik_network
-      - traefik_socket_proxy_network
+      # Default gateway (access to the outside)
+      traefik_network:
+        gw_priority: 1
+      traefik_socket_proxy_network:
+      traefik_beszel_network:
+      traefik_dynacat_network:
+      traefik_frankenphp_network:
+      traefik_gatus_network:
+      traefik_minecraft-server_network:
+      traefik_navidrome_network:
+      traefik_plantuml_network:
+      traefik_pocket-id_network:
+      traefik_qbittorrent_network:
+      traefik_syncthing-heaspery_network:
+      traefik_syncthing-ludelafo_network:
+      traefik_wg-easy_network:
     ports:
       - 80:80
       - 443:443
