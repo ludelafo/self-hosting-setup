@@ -175,6 +175,50 @@ key of the server before each deployment. If a file cannot be decrypted (e.g. it
 was not encrypted for the key of the server), the deployment of the application
 fails and the logs of Doco-CD name the file.
 
+### Switch to post-quantum keys
+
+The classic age keys (`age1...`) rely on X25519, which a future quantum computer
+could break. As the repository is public, its encrypted secrets can already be
+copied today and decrypted later ("harvest now, decrypt later"). The
+post-quantum age keys (`age1pq1...`, ML-KEM-768 combined with X25519) protect
+against this. They are created by age 1.4 or later, and supported by SOPS
+3.13.3 or later, including the one built in Doco-CD.
+
+The switch is done without interruption: each machine holds its old and its new
+private keys in the same file during the transition.
+
+On each server and computer, create a post-quantum key with a recent age (in a
+container, as the `age` package of Debian is older) and add it to the file of
+the private key (on a computer, the file given by `SOPS_AGE_KEY_FILE`):
+
+``` bash
+# Create the post-quantum key next to the private key (the public key is displayed)
+docker run --rm -v <directory of the private key>:/keys alpine \
+  sh -c 'apk add --quiet age && age-keygen -o /keys/pq.txt'
+
+# Add it to the file of the private key, which then holds both keys
+sudo sh -c 'cat <directory of the private key>/pq.txt >> <path to the private key>'
+sudo rm <directory of the private key>/pq.txt
+```
+
+On a server, check that the file still belongs to `root` with the mode `600`
+(see [Create the age keys](#create-the-age-keys)).
+
+Then, from the development container:
+
+1. Add the new public keys (`age1pq1...`) to `.sops.yaml`, next to the old ones.
+2. Re-encrypt all the secrets for the old and the new keys with
+   `sops updatekeys **/*.secrets.env **/*.secret`, then commit and deploy.
+3. Once the deployments work, remove the old public keys from `.sops.yaml`,
+   re-encrypt all the secrets again (same command), then commit and deploy.
+4. Remove the old private keys from the files of the private keys: the line
+   starting with `AGE-SECRET-KEY-1` and its comments above (the new key starts
+   with `AGE-SECRET-KEY-PQ-1`).
+
+!!! warning
+
+    The secrets encrypted with the old keys stay in the history of the repository. To protect them as well, change their values (new passwords, new tokens) once the switch is done. For a restic repository, add a new password with `restic key add`, then remove the old one with `restic key remove`, so the backups stay readable. Changing the encryption key of Pocket ID would make its data unreadable: keep it.
+
 ## Install Doco-CD
 
 Doco-CD needs Docker (see

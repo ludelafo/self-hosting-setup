@@ -195,7 +195,7 @@ docker run --rm \
   -e POLL_CONFIG="- url: https://github.com/ludelafo/self-hosting-setup.git
   reference: main
   target: nas" \
-  ghcr.io/kimdre/doco-cd:0.139.0 apply-self --bootstrap
+  ghcr.io/kimdre/doco-cd:0.142.0 apply-self --bootstrap
 
 # Check doco-cd is running and follow the deployments
 docker logs --follow doco-cd

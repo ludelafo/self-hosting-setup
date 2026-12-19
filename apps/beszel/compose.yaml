@@ -21,7 +21,7 @@ secrets:
 services:
   beszel:
     container_name: ${BESZEL_CONTAINER_NAME}
-    image: henrygd/beszel:0.21
+    image: henrygd/beszel:0.21.2
     restart: unless-stopped
     user: ${BESZEL_UID}:${BESZEL_GID}
     read_only: true
@@ -105,7 +105,7 @@ services:
 
   beszel-agent:
     container_name: ${BESZEL_AGENT_CONTAINER_NAME}
-    image: henrygd/beszel-agent:0.21-alpine
+    image: henrygd/beszel-agent:0.21.2-alpine
     restart: unless-stopped
     read_only: true
     tmpfs:
