@@ -126,10 +126,10 @@ Beszel is made of two parts:
   [Install the Beszel agent](../../03-software/07-unlocking-the-disks-on-boot/index.md#install-the-beszel-agent)).
 
 The agent of the NAS uses the network of the NAS (`network_mode: host`) to read
-its network statistics, the Docker socket to read the statistics of the
-containers, and the capabilities and devices needed to read the S.M.A.R.T.
-status of the disks (the NVMe SSD and the two hard disks). Each disk is also
-mounted in `/extra-filesystems` to follow its usage:
+its network statistics, the Docker API to read the statistics of the containers,
+and the capabilities and devices needed to read the S.M.A.R.T. status of the
+disks (the NVMe SSD and the two hard disks). Each disk is also mounted in
+`/extra-filesystems` to follow its usage:
 
 ```yaml
 beszel-agent:
@@ -152,13 +152,44 @@ beszel-agent:
   environment:
     - BESZEL_AGENT_DISABLE_SSH=true
     - BESZEL_AGENT_HUB_URL=https://${BESZEL_FQDN}
+    - DOCKER_HOST=unix:///run/socket-proxy/docker.sock
   network_mode: host
   volumes:
-    - /var/run/docker.sock:/var/run/docker.sock:ro
+    - beszel_socket_proxy:/run/socket-proxy:ro
     - ${BESZEL_AGENT_DATA_PATH}:/var/lib/beszel-agent
     - ${BESZEL_NVME0_PATH}:/extra-filesystems/nvme0:ro
     - ${BESZEL_SDA_PATH}:/extra-filesystems/sda:ro
     - ${BESZEL_SDB_PATH}:/extra-filesystems/sdb:ro
+```
+
+The agent does not mount the Docker socket: it reaches the Docker API through
+[socket-proxy](https://github.com/wollomatic/socket-proxy), which only allows
+the calls the agent needs (list and inspect the containers, read their
+statistics and logs, inspect the images to check for updates), as for Traefik
+(see
+[Access Docker through a socket proxy](../03-reverse-proxy/index.md#access-docker-through-a-socket-proxy)).
+The agent uses the network of the NAS, so it cannot join a private network with
+the proxy: the proxy has no network (`network_mode: none`) and exposes a Unix
+socket instead, in a small in-memory volume shared with the agent only:
+
+```yaml
+beszel-socket-proxy:
+  container_name: ${BESZEL_SOCKET_PROXY_CONTAINER_NAME}
+  image: wollomatic/socket-proxy:1.14.0
+  restart: unless-stopped
+  user: 65534:${BESZEL_DOCKER_GID}
+  read_only: true
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  network_mode: none
+  command:
+    - -proxysocketendpoint=/run/socket-proxy/docker.sock
+    - '-allowGET=(/v1\.[0-9]+)?/(version|containers/json|containers/[a-zA-Z0-9_.-]+/(json|stats|logs)|images/.+/json)'
+  volumes:
+    - /var/run/docker.sock:/var/run/docker.sock:ro
+    - beszel_socket_proxy:/run/socket-proxy
 ```
 
 ```yaml
@@ -178,6 +209,8 @@ environment:
   BESZEL_SDA_DEVICE: /dev/disk/nas/backups
   BESZEL_SDB_DEVICE: /dev/disk/nas/storage
   BESZEL_AGENT_DATA_PATH: /srv/apps/beszel/beszel_agent_data
+  BESZEL_SOCKET_PROXY_CONTAINER_NAME: beszel-socket-proxy
+  BESZEL_DOCKER_GID: "973"
 ```
 
 The S.M.A.R.T. data is read once a day (`BESZEL_AGENT_SMART_INTERVAL=24h` in

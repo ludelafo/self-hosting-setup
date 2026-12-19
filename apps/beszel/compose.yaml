@@ -2,6 +2,16 @@ networks:
   traefik_network:
     external: true
 
+volumes:
+  # Shares the Unix socket of the Docker socket proxy with the agent. Kept in
+  # memory, and only accessible by the user of the proxy (and root).
+  beszel_socket_proxy:
+    driver: local
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: size=1k,uid=65534,gid=0,mode=0700,noexec
+
 services:
   beszel:
     container_name: ${BESZEL_CONTAINER_NAME}
@@ -38,6 +48,38 @@ services:
       - dynacat.description=Server monitoring tool.
       - dynacat.category=infrastructure
 
+  # Read-only access to the Docker API for the agent, instead of mounting the
+  # Docker socket in the agent. The agent uses the network of the host, so it
+  # cannot join a private network: the proxy exposes a Unix socket instead of a
+  # TCP port.
+  # https://github.com/wollomatic/socket-proxy
+  beszel-socket-proxy:
+    container_name: ${BESZEL_SOCKET_PROXY_CONTAINER_NAME}
+    image: wollomatic/socket-proxy:1.14.0
+    restart: unless-stopped
+    # Unprivileged user, member of the `docker` group of the host to read the
+    # Docker socket
+    user: 65534:${BESZEL_DOCKER_GID}
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 64M
+    network_mode: none
+    command:
+      - -proxysocketendpoint=/run/socket-proxy/docker.sock
+      # The API calls of the agent (containers statistics, details and logs,
+      # images digests to check for updates). `^` and `$` are added by the
+      # proxy.
+      - '-allowGET=(/v1\.[0-9]+)?/(version|containers/json|containers/[a-zA-Z0-9_.-]+/(json|stats|logs)|images/.+/json)'
+      # Restart the proxy if the Docker socket breaks (e.g. Docker update)
+      - -watchdoginterval=3600
+      - -stoponwatchdog
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - beszel_socket_proxy:/run/socket-proxy
+
   beszel-agent:
     container_name: ${BESZEL_AGENT_CONTAINER_NAME}
     image: henrygd/beszel-agent:0.21-alpine
@@ -58,9 +100,13 @@ services:
     environment:
       - BESZEL_AGENT_DISABLE_SSH=true
       - BESZEL_AGENT_HUB_URL=https://${BESZEL_FQDN}
+      # The Unix socket of the Docker socket proxy
+      - DOCKER_HOST=unix:///run/socket-proxy/docker.sock
+    depends_on:
+      - beszel-socket-proxy
     network_mode: host
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - beszel_socket_proxy:/run/socket-proxy:ro
       - ${BESZEL_AGENT_DATA_PATH}:/var/lib/beszel-agent
       - ${BESZEL_NVME0_PATH}:/extra-filesystems/nvme0:ro
       - ${BESZEL_SDA_PATH}:/extra-filesystems/sda:ro

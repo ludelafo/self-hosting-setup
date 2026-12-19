@@ -1,20 +1,62 @@
 networks:
   traefik_network:
     external: true
+  # Private network between Dynacat and its Docker socket proxy only (no access
+  # to the outside)
+  dynacat_socket_proxy_network:
+    internal: true
 
 services:
+  # Read-only access to the list of the containers for the `docker-containers`
+  # widgets, instead of mounting the Docker socket in Dynacat
+  # https://github.com/wollomatic/socket-proxy
+  dynacat-socket-proxy:
+    container_name: ${DYNACAT_SOCKET_PROXY_CONTAINER_NAME}
+    image: wollomatic/socket-proxy:1.14.0
+    restart: unless-stopped
+    # Unprivileged user, member of the `docker` group of the host to read the
+    # Docker socket
+    user: 65534:${DYNACAT_DOCKER_GID}
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 64M
+    command:
+      - -listenip=0.0.0.0
+      # Only the `dynacat` service can connect
+      - -allowfrom=dynacat
+      # The only API call of the `docker-containers` widget. `^` and `$` are
+      # added by the proxy.
+      - -allowGET=/containers/json
+      - -allowhealthcheck
+      # Restart the proxy if the Docker socket breaks (e.g. Docker update)
+      - -watchdoginterval=3600
+      - -stoponwatchdog
+    networks:
+      - dynacat_socket_proxy_network
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    healthcheck:
+      test: ["CMD", "/healthcheck"]
+      start_period: 5s
+      interval: 120s
+
   dynacat:
     container_name: ${DYNACAT_CONTAINER_NAME}
     image: panonim/dynacat:3.0.4
     restart: unless-stopped
     env_file:
       - dynacat.env
+    depends_on:
+      - dynacat-socket-proxy
     networks:
       - traefik_network
+      - dynacat_socket_proxy_network
     expose:
       - 8080
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - ./config:/app/config:ro
     labels:
       ## Traefik
