@@ -31,7 +31,8 @@ the private directory of the user, on the storage disk, to the backups disk:
 The configuration of each user is stored in the repository, in
 `apps/resticprofile/config/<user>/profiles.yaml`. The password of the repository
 is stored in the encrypted secrets of the user
-(`resticprofile.<user>.secrets.env`, as `RESTIC_PASSWORD`).
+(`resticprofile.<user>.restic-password.secret`, read by restic with
+`RESTIC_PASSWORD_FILE`).
 
 ```yaml
 default:
@@ -112,7 +113,10 @@ services:
     pids_limit: 256
     env_file:
       - resticprofile.${RESTICPROFILE_USER}.secrets.env
+    secrets:
+      - restic_password
     environment:
+      - RESTIC_PASSWORD_FILE=/run/secrets/restic_password
       - RESTIC_CACHE_DIR=/data/cache
     volumes:
       - ./config/${RESTICPROFILE_USER}:/etc/resticprofile:ro

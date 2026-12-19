@@ -1,3 +1,8 @@
+secrets:
+  # The password of the repository of the user (encrypted with SOPS)
+  restic_password:
+    file: resticprofile.${RESTICPROFILE_USER}.restic-password.secret
+
 services:
   resticprofile:
     container_name: ${RESTICPROFILE_CONTAINER_NAME}
@@ -25,7 +30,10 @@ services:
     pids_limit: 256
     env_file:
       - resticprofile.${RESTICPROFILE_USER}.secrets.env
+    secrets:
+      - restic_password
     environment:
+      - RESTIC_PASSWORD_FILE=/run/secrets/restic_password
       # On disk, as the container is read-only. Needed by remote repositories,
       # which would be downloaded again at every run otherwise.
       - RESTIC_CACHE_DIR=/data/cache

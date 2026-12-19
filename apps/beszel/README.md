@@ -28,7 +28,7 @@ On first start, add a new system in Beszel:
 - Host / IP: (IP of the host).
 - Port: (leave as default).
 - Public Key: (copy and store it in the `beszel_agent.env` file).
-- Token: (copy and store it in the `beszel_agent.secrets.env` file).
+- Token: (copy and store it in the encrypted `beszel_agent.token.secret` file).
 
 Access the superuser PocketBase admin panel at `/_/`
 (<https://beszel.dev/guide/user-accounts>). Change the Mail settings in the

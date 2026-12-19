@@ -208,6 +208,12 @@ configs:
               - SecP384r1MLKEM1024
               - MLKEM1024
 
+secrets:
+  # The token of the Infomaniak API, for the DNS challenge of Let's Encrypt
+  # (encrypted with SOPS)
+  infomaniak_access_token:
+    file: traefik.infomaniak-access-token.secret
+
 services:
   traefik-socket-proxy:
     container_name: ${TRAEFIK_SOCKET_PROXY_CONTAINER_NAME}
@@ -265,6 +271,10 @@ services:
     pids_limit: 256
     env_file:
       - traefik.secrets.env
+    secrets:
+      - infomaniak_access_token
+    environment:
+      - INFOMANIAK_ACCESS_TOKEN_FILE=/run/secrets/infomaniak_access_token
     # AdGuard Home first, then a public resolver as fallback: at boot, AdGuard
     # Home may not be started yet and Traefik must resolve `plugins.traefik.io`
     # to download its plugins (it does not retry afterwards)

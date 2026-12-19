@@ -27,8 +27,9 @@ without being reachable from the Internet.
 
 Create an API token on Infomaniak (see the
 [lego documentation](https://go-acme.github.io/lego/dns/infomaniak/)) and store
-it in the encrypted secrets of Traefik (`traefik.secrets.env`), as
-`INFOMANIAK_ACCESS_TOKEN`.
+it in an encrypted secret file (`traefik.infomaniak-access-token.secret`), read
+by Traefik with `INFOMANIAK_ACCESS_TOKEN_FILE` (see
+[Manage the secrets](../01-configuration-management/index.md#manage-the-secrets)).
 
 Traefik stores the certificates in an `acme.json` file, which must exist and
 only be readable by the user of Traefik (UID `2006`, see
@@ -240,6 +241,10 @@ services:
       - no-new-privileges:true
     env_file:
       - traefik.secrets.env
+    secrets:
+      - infomaniak_access_token
+    environment:
+      - INFOMANIAK_ACCESS_TOKEN_FILE=/run/secrets/infomaniak_access_token
     # AdGuard Home first, then a public resolver as fallback: at boot, AdGuard
     # Home may not be started yet and Traefik must resolve `plugins.traefik.io`
     # to download its plugins (it does not retry afterwards)

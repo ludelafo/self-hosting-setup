@@ -157,8 +157,10 @@ beszel-agent:
     - ${BESZEL_SDB_DEVICE}:/dev/sdb
   env_file:
     - beszel_agent.env
-    - beszel_agent.secrets.env
+  secrets:
+    - agent_token
   environment:
+    - BESZEL_AGENT_TOKEN_FILE=/run/secrets/agent_token
     - BESZEL_AGENT_DISABLE_SSH=true
     - BESZEL_AGENT_HUB_URL=https://${BESZEL_FQDN}
     - DOCKER_HOST=unix:///run/socket-proxy/docker.sock
@@ -247,7 +249,8 @@ their `/extra-filesystems` mounts.
 To add a server, add a new system in the hub, with the name and the IP address
 of the server. The hub gives the public key and the token of the agent: the key
 is stored in `beszel_agent.env` (`BESZEL_AGENT_KEY`), the token in the encrypted
-`beszel_agent.secrets.env` (`BESZEL_AGENT_TOKEN`).
+secret file `beszel_agent.token.secret`, read by the agent with
+`BESZEL_AGENT_TOKEN_FILE`.
 
 To check, <https://beszel.m3w.ch> displays the NAS and the Raspberry Pi as up,
 with their disks.

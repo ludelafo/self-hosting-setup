@@ -13,6 +13,11 @@ volumes:
       device: tmpfs
       o: size=1k,uid=65534,gid=0,mode=0750,noexec
 
+secrets:
+  # The token of the agent, given by the hub (encrypted with SOPS)
+  agent_token:
+    file: beszel_agent.token.secret
+
 services:
   beszel:
     container_name: ${BESZEL_CONTAINER_NAME}
@@ -123,8 +128,10 @@ services:
       - ${BESZEL_SDB_DEVICE}:/dev/sdb
     env_file:
       - beszel_agent.env
-      - beszel_agent.secrets.env
+    secrets:
+      - agent_token
     environment:
+      - BESZEL_AGENT_TOKEN_FILE=/run/secrets/agent_token
       - BESZEL_AGENT_DISABLE_SSH=true
       - BESZEL_AGENT_HUB_URL=https://${BESZEL_FQDN}
       # The Unix socket of the Docker socket proxy

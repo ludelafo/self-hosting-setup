@@ -13,8 +13,9 @@ global:
   min-memory: 100 # in MB
 
 default:
-  # The repository password is read by restic from the `RESTIC_PASSWORD`
-  # environment variable (`resticprofile.<user>.secrets.env`)
+  # The repository password is read by restic from the file given by the
+  # `RESTIC_PASSWORD_FILE` environment variable
+  # (`resticprofile.<user>.restic-password.secret`)
   # The configuration directory is read-only: the lock file lives in `/tmp`
   lock: /tmp/resticprofile.lock
   repository: local:/data/backups

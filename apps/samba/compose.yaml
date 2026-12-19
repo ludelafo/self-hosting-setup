@@ -1,3 +1,10 @@
+secrets:
+  # The passwords of the users (encrypted with SOPS), read by `config.yaml`
+  samba_ludelafo_password:
+    file: samba.ludelafo-password.secret
+  samba_heaspery_password:
+    file: samba.heaspery-password.secret
+
 services:
   samba:
     container_name: ${SAMBA_CONTAINER_NAME}
@@ -32,7 +39,9 @@ services:
     pids_limit: 256
     env_file:
       - samba.env
-      - samba.secrets.env
+    secrets:
+      - samba_ludelafo_password
+      - samba_heaspery_password
     environment:
       - CONFIG_FILE=/config/config.yaml
     network_mode: host
