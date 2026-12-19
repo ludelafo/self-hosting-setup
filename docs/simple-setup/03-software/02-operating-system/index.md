@@ -116,6 +116,10 @@ The keyboard layout is American English.
 
 ### Network settings
 
+As DHCP is disabled on the router, the server is configured with a static IP address. The hostname is set to `nas` and the domain name to `m3w.ch`.
+
+For the time being, the DNS server is set to the router, as AdGuard Home is not running yet.
+
 ![Debian installation 08](images/debian-installation-08.png){loading=lazy}
 
 ![Debian installation 09](images/debian-installation-09.png){loading=lazy}
@@ -286,7 +290,7 @@ Once Debian is installed, login to the server locally or via
 
 Update the package lists and upgrade all the packages to the latest version:
 
-```bash
+``` bash
 # Update the package lists
 sudo apt update
 
@@ -304,7 +308,7 @@ sudo apt autoclean
 
 Some packages are recommended to configure the server:
 
-```bash
+``` bash
 # Install the additional packages
 sudo apt install --yes \
     curl \
@@ -320,7 +324,7 @@ sudo apt install --yes \
 The server and its hardware clock use UTC, so the logs and the scheduled tasks
 are not affected by daylight saving time:
 
-```bash
+``` bash
 # Set the timezone and the hardware clock to UTC
 sudo timedatectl set-timezone UTC
 sudo timedatectl set-local-rtc 0
@@ -335,7 +339,7 @@ automatically every day. Only the Debian and Debian security updates are
 installed, including the kernel. When an update needs a reboot, the server
 reboots automatically at 02:00.
 
-```bash
+``` bash
 # Install and enable unattended-upgrades
 sudo apt install --yes unattended-upgrades
 
@@ -410,7 +414,7 @@ so their names never change:
 | `nic0`    | 2.5 Gbit/s | `6c:1f:f7:56:2f:72` | Static IP `192.168.1.2`                     |
 | `nic1`    | 10 Gbit/s  | `6c:1f:f7:56:2f:71` | Disabled in the BIOS[^disabled-in-the-bios] |
 
-```bash
+``` bash
 # Rename the network interfaces from their MAC address
 sudo tee /etc/systemd/network/10-nic0-persistent-link.link > /dev/null << 'EOF'
 [Match]
@@ -439,7 +443,7 @@ the same address:
     means a netmask of `255.255.255.0`). To find the gateway, run `ip route`:
     the gateway is the value after `default via`.
 
-```bash
+``` bash
 # Configure the static IP address of `nic0`
 sudo tee /etc/network/interfaces > /dev/null << 'EOF'
 # This file describes the network interfaces available on your system
@@ -463,7 +467,7 @@ EOF
 The DNS server of the network is AdGuard Home, which runs on the server itself.
 As it is not running yet, the server uses the router as its DNS server for now:
 
-```bash
+``` bash
 # Use the router as DNS server until AdGuard Home runs
 sudo tee /etc/resolv.conf > /dev/null << 'EOF'
 search m3w.ch
@@ -498,7 +502,7 @@ EOF
 
 Reboot the server to apply the changes:
 
-```bash
+``` bash
 sudo reboot
 ```
 
@@ -522,7 +526,7 @@ from one boot to another, depending on the order in which the disks are
 detected. To always use the right disk, each disk is selected with its ID, which
 is based on its model and serial number and never changes:
 
-```bash
+``` bash
 # List the disks with their size, model and serial number
 lsblk --nodeps --output NAME,SIZE,MODEL,SERIAL
 
@@ -551,7 +555,7 @@ the UUID of their LUKS header.
 
     The `cryptsetup luksFormat` and `mkfs.ext4` commands **erase the disk**. Only run the function below on a new disk. For a disk that already has data, do not use it: only add the disk to `/etc/crypttab` and `/etc/fstab`, with its existing key file. The passphrase, the header backup and the immutable mount point can still be added with the matching commands of the function.
 
-```bash
+``` bash
 # Create the directory of the key files
 sudo install --directory --mode 0700 /etc/luks
 ```
@@ -579,7 +583,7 @@ Both disks are set up the same way, so the steps are grouped in a function. It
 runs in a subshell with `set -e`, so it stops at the first error (for example,
 if the confirmation of `cryptsetup luksFormat` is not given):
 
-```bash
+``` bash
 # Encrypt, format and mount a data disk (ERASES THE DISK)
 # Usage: add_encrypted_disk <name> <disk>
 add_encrypted_disk() (
@@ -626,7 +630,7 @@ add_encrypted_disk() (
 
 Then, call the function for each disk, with its ID from the list above:
 
-```bash
+``` bash
 # Add the storage disk
 add_encrypted_disk storage /dev/disk/by-id/<storage disk ID>
 
@@ -647,7 +651,7 @@ of the disks out of it, a udev rule gives each disk a fixed name, such as
 `/etc/udev/rules.d/99-nas-disks.rules`, and selects the disk with its serial
 number:
 
-```bash
+``` bash
 # Give a fixed name to a disk (/dev/disk/nas/<name>)
 # Usage: name_disk <name> <disk>
 name_disk() (
@@ -732,14 +736,14 @@ use.
 The `spindown_time` values from 241 to 251 are multiples of 30 minutes (241 = 30
 minutes, 242 = 1 hour).
 
-```bash
+``` bash
 # Install hdparm (to configure the disks) and smartmontools (SMART checks)
 sudo apt install --yes hdparm smartmontools
 ```
 
 Both disks are configured the same way, so the steps are grouped in a function:
 
-```bash
+``` bash
 # Spin down a disk after a delay without activity
 # Usage: spin_down_disk <name> <disk> <spindown_time>
 spin_down_disk() (
@@ -766,7 +770,7 @@ EOF
 Then, call the function for each disk, with its ID (see
 [Add and encrypt additional disks](#add-and-encrypt-additional-disks)):
 
-```bash
+``` bash
 # Spin down the storage disk after 1 hour
 spin_down_disk storage /dev/disk/by-id/<storage disk ID> 242
 
@@ -790,7 +794,7 @@ every 2 hours, and to skip the disks in standby, unless they were skipped 12
 times in a row (about a day), so the disks are still checked at least once a
 day:
 
-```bash
+``` bash
 # Check all the disks, except the ones in standby (at most 12 times in a row),
 # and report the problems to root
 sudo tee /etc/smartd.conf > /dev/null << 'EOF'
@@ -822,7 +826,7 @@ down, stop the tools one by one to find the one that keeps them awake (see the
 To check, leave the server idle for more than 1 hour, then display the power
 state of the disks. Checking the power state does not wake the disks up:
 
-```bash
+``` bash
 # Display the power state of a disk ("STANDBY" once spun down)
 sudo smartctl --info -n standby /dev/disk/by-id/<disk ID> | grep -i -E "power mode|standby"
 ```
@@ -839,7 +843,7 @@ wakes it up, or increase its delay.
 
 If a disk does not spin down, find what accesses it:
 
-```bash
+``` bash
 # Display the processes that access the files of the storage disk
 sudo apt install --yes fatrace
 cd /srv/storage && sudo fatrace --current-mount
@@ -891,7 +895,7 @@ and `linux-headers-$(uname -r)` the ones of the running kernel.
     available. Reboot first, so the latest kernel runs: `uname -r` then matches
     the newest version listed by `ls /boot/vmlinuz-*`.
 
-```bash
+``` bash
 # Install the dependencies
 sudo apt install --yes git dkms linux-headers-amd64 "linux-headers-$(uname -r)" i2c-tools smartmontools g++
 
@@ -929,7 +933,7 @@ activity is checked every 0.1 second by default: the two optional helpers,
 written in C++, do the checks with less CPU usage than the shell scripts, which
 helps the CPU to stay in its power saving states.
 
-```bash
+``` bash
 # Install the scripts
 sudo install --mode 0755 scripts/ugreen-{detect-disks,detect-network,diskiomon,netdevmon,netdevmon-multi,power-led,probe-leds} /usr/bin/
 
@@ -952,7 +956,7 @@ sudo systemctl enable --now ugreen-probe-leds
 Before enabling the other services, test the LEDs manually, to see how the
 colors and brightness levels look on the front panel:
 
-```bash
+``` bash
 # Turn all the LEDs on, in white, at full brightness
 for led in power netdev disk1 disk2 disk3 disk4; do
     echo "none" | sudo tee /sys/class/leds/$led/blink_type > /dev/null
@@ -1028,7 +1032,7 @@ The colors of the network LED for each link speed are:
 `nic0` is a 2.5 Gbit/s interface, so the network LED is green when the link runs
 at full speed.
 
-```bash
+``` bash
 # Low brightness for all the LEDs, SMART checks every 2 hours (to let the disks
 # spin down), and color of the network LED from the link speed
 sudo sed --in-place \
@@ -1064,7 +1068,7 @@ skips the disks in standby, so it does not wake them up.
 To check that each disk is matched to the right LED, read from one disk and
 check that the LED of its bay blinks:
 
-```bash
+``` bash
 # Read 2 GB from a disk (replace with its ID)
 sudo dd if=/dev/disk/by-id/<disk ID> of=/dev/null bs=1M count=2000 iflag=direct
 ```
@@ -1087,6 +1091,4 @@ see the
 
 <!-- Footnotes -->
 
-[^disabled-in-the-bios]:
-    To reduce power consumption and heat generation, as mentioned in the
-    [BIOS/UEFI](../01-bios-uefi/index.md) section.
+[^disabled-in-the-bios]: To reduce power consumption and heat generation, as mentioned in the [BIOS/UEFI](../01-bios-uefi/index.md) section.

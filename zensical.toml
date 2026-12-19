@@ -60,6 +60,7 @@ nav = [
     "miscellaneous/01-luks-and-clevis-cheat-sheet/index.md",
     "miscellaneous/02-front-panel-leds-cheat-sheet/index.md",
     "miscellaneous/03-disks-spin-down-cheat-sheet/index.md",
+    "miscellaneous/04-doco-cd-cheat-sheet/index.md",
   ] },
 ]
 

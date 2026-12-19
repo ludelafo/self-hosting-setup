@@ -1,13 +1,13 @@
 networks:
   wg_easy_network:
     name: wg_easy_network
-  traefik_network:
+  traefik_wg-easy_network:
     external: true
 
 services:
   wg-easy:
     container_name: ${WG_EASY_CONTAINER_NAME}
-    image: ghcr.io/wg-easy/wg-easy:15.5
+    image: ghcr.io/wg-easy/wg-easy:15.5.0
     restart: unless-stopped
     environment:
       - INSECURE=false
@@ -16,16 +16,28 @@ services:
       wg_easy_network:
         interface_name: eth0
         gw_priority: 1
-      traefik_network:
+      traefik_wg-easy_network:
         interface_name: eth1
         gw_priority: 0
     ports:
       - 51820:51820/udp
     expose:
       - 51821
+    read_only: true
+    tmpfs:
+      - /tmp
+      # Lock file of iptables
+      - /run
+    cap_drop:
+      - ALL
     cap_add:
       - NET_ADMIN
-      - SYS_MODULE
+      # The legacy iptables of the image
+      - NET_RAW
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    pids_limit: 256
     sysctls:
       - net.ipv4.ip_forward=1
       - net.ipv4.conf.all.src_valid_mark=1
@@ -33,11 +45,12 @@ services:
       - net.ipv6.conf.all.forwarding=1
       - net.ipv6.conf.default.forwarding=1
     volumes:
-      - /lib/modules:/lib/modules:ro
       - ${WG_EASY_CONFIG_PATH}:/etc/wireguard
     labels:
       ## Traefik
       - traefik.enable=true
+      # Docker network
+      - traefik.docker.network=traefik_wg-easy_network
       # Router
       - traefik.http.routers.${WG_EASY_CONTAINER_NAME}.entrypoints=websecure
       - traefik.http.routers.${WG_EASY_CONTAINER_NAME}.rule=Host(`${WG_EASY_FQDN}`)

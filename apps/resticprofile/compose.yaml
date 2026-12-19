@@ -1,3 +1,8 @@
+secrets:
+  # The password of the repository of the user (encrypted with SOPS)
+  restic_password:
+    file: resticprofile.${RESTICPROFILE_USER}.restic-password.secret
+
 services:
   resticprofile:
     container_name: ${RESTICPROFILE_CONTAINER_NAME}
@@ -5,11 +10,35 @@ services:
     entrypoint: "/bin/ash"
     command:
       - "-c"
-      - "resticprofile schedule --all && crond -f"
+      - "touch /etc/crontabs/root && resticprofile schedule --all && crond -f"
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /etc/crontabs
+    cap_drop:
+      - ALL
+    cap_add:
+      # Read the files of the user, whatever their permissions
+      - DAC_READ_SEARCH
+      # Needed by crond to start the backups
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 2g
+    pids_limit: 256
     env_file:
       - resticprofile.${RESTICPROFILE_USER}.secrets.env
+    secrets:
+      - restic_password
+    environment:
+      - RESTIC_PASSWORD_FILE=/run/secrets/restic_password
+      # On disk, as the container is read-only. Needed by remote repositories,
+      # which would be downloaded again at every run otherwise.
+      - RESTIC_CACHE_DIR=/data/cache
     volumes:
       - ./config/${RESTICPROFILE_USER}:/etc/resticprofile:ro
       - ${RESTICPROFILE_STORAGE_PATH}:/data/storage:ro
       - ${RESTICPROFILE_BACKUPS_PATH}:/data/backups
+      - ${RESTICPROFILE_CACHE_PATH}:/data/cache

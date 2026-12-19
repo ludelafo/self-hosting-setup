@@ -1,5 +1,5 @@
 networks:
-  traefik_network:
+  traefik_minecraft-server_network:
     external: true
 
 services:
@@ -7,6 +7,16 @@ services:
     container_name: ${MINECRAFT_SERVER_CONTAINER_NAME}
     image: itzg/minecraft-server:2026.11.0-java25
     restart: unless-stopped
+    user: ${MINECRAFT_SERVER_UID}:${MINECRAFT_SERVER_GID}
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 3g
+    pids_limit: 512
     env_file:
       - minecraft-server.env
     environment:
@@ -15,7 +25,7 @@ services:
     stdin_open: true
     tty: true
     networks:
-      - traefik_network
+      - traefik_minecraft-server_network
     expose:
       - 25565
     volumes:
@@ -23,6 +33,8 @@ services:
     labels:
       ## Traefik
       - traefik.enable=true
+      # Docker network
+      - traefik.docker.network=traefik_minecraft-server_network
       # Router
       - traefik.tcp.routers.${MINECRAFT_SERVER_CONTAINER_NAME}.entryPoints=minecraft
       - traefik.tcp.routers.${MINECRAFT_SERVER_CONTAINER_NAME}.rule=HostSNI(`*`)

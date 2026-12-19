@@ -1,19 +1,29 @@
 networks:
-  traefik_network:
+  # Network shared with Traefik only (one per instance of Syncthing), created
+  # by Traefik
+  traefik_syncthing_network:
+    name: traefik_${SYNCTHING_CONTAINER_NAME}_network
     external: true
 
 services:
   syncthing:
     container_name: ${SYNCTHING_CONTAINER_NAME}
-    image: syncthing/syncthing:2.2
+    image: syncthing/syncthing:2.2.0
     restart: unless-stopped
+    user: ${SYNCTHING_PUID}:${SYNCTHING_PGID}
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    pids_limit: 256
     env_file:
       - syncthing.env
-    environment:
-      - PUID=${SYNCTHING_PUID}
-      - PGID=${SYNCTHING_PGID}
     networks:
-      - traefik_network
+      - traefik_syncthing_network
     expose:
       - 8384
     ports:
@@ -35,6 +45,8 @@ services:
     labels:
       ## Traefik
       - traefik.enable=true
+      # Docker network
+      - traefik.docker.network=traefik_${SYNCTHING_CONTAINER_NAME}_network
       # Router
       - traefik.http.routers.${SYNCTHING_CONTAINER_NAME}.entryPoints=websecure
       - traefik.http.routers.${SYNCTHING_CONTAINER_NAME}.rule=Host(`${SYNCTHING_FQDN}`)

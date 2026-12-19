@@ -43,11 +43,18 @@ server by [Doco-CD](../../04-services/01-configuration-management/index.md):
 - The data is stored in absolute paths on the server, never next to the Compose
   file (e.g. `${<APPLICATION>_DATA_PATH}:/data`).
 - The application is not published on a port of the server: it is only exposed
-  to the network of the reverse proxy (`traefik_network`).
+  to its own network, shared with the reverse proxy only
+  (`traefik_<application>_network`, see
+  [Create its network](#create-its-network)).
+- The container only has the permissions the application needs: read-only file
+  system, no Linux capabilities, no privilege escalation, limited memory and
+  processes, and a user of its own when the application can run without `root`
+  (see
+  [Harden the containers](../../03-software/05-containerization/index.md#harden-the-containers)).
 
 ```yaml
 networks:
-  traefik_network:
+  traefik_plantuml_network:
     external: true
 
 services:
@@ -55,13 +62,48 @@ services:
     container_name: ${PLANTUML_CONTAINER_NAME}
     image: plantuml/plantuml-server:v1.2026.10
     restart: unless-stopped
+    # PlantUML already runs as its own user (`jetty`) in its image
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    pids_limit: 256
     networks:
-      - traefik_network
+      - traefik_plantuml_network
     expose:
       - 8080
     labels:
       # The labels of the following sections
 ```
+
+## Create its network
+
+Each application has its own network, shared with the reverse proxy only, so the
+applications cannot reach each other (see
+[Separate the applications](../../04-services/03-reverse-proxy/index.md#separate-the-applications)).
+The network is created by Traefik: add it to
+[`apps/traefik/compose.yaml`](https://github.com/ludelafo/self-hosting-setup/blob/main/apps/traefik/compose.yaml),
+in the `networks` section and in the networks of the `traefik` service:
+
+```yaml
+networks:
+  traefik_plantuml_network:
+    name: traefik_plantuml_network
+    # PlantUML does not need the internet: remove this line otherwise
+    internal: true
+
+services:
+  traefik:
+    networks:
+      traefik_plantuml_network:
+```
+
+The network must exist before the application is deployed. Doco-CD deploys the
+stacks in parallel, so merge the change of Traefik first, then the application.
 
 ## Make it reachable
 
@@ -73,6 +115,8 @@ configured with the labels of the container:
 labels:
   ## Traefik
   - traefik.enable=true
+  # The network to reach the application
+  - traefik.docker.network=traefik_plantuml_network
   # Router
   - traefik.http.routers.${PLANTUML_CONTAINER_NAME}.entryPoints=websecure
   - traefik.http.routers.${PLANTUML_CONTAINER_NAME}.rule=Host(`${PLANTUML_FQDN}`)

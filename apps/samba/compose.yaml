@@ -1,15 +1,47 @@
+secrets:
+  # The passwords of the users (encrypted with SOPS), read by `config.yaml`
+  samba_ludelafo_password:
+    file: samba.ludelafo-password.secret
+  samba_heaspery_password:
+    file: samba.heaspery-password.secret
+
 services:
   samba:
     container_name: ${SAMBA_CONTAINER_NAME}
     hostname: ${SAMBA_CONTAINER_NAME}
     image: crazymax/samba:4.23.8
     restart: unless-stopped
+    # No `read_only`: the image writes its configuration and its users in `/etc`
+    # at every start
+    cap_drop:
+      - ALL
     cap_add:
-      - CAP_NET_ADMIN
-      - CAP_NET_RAW
+      # Set the owner of the folders of the logs and Avahi at start
+      - CHOWN
+      # Access the logs folders, which belong to other users
+      - DAC_OVERRIDE
+      # Change the permissions of the logs folders, which belong to other users
+      - FOWNER
+      # Listen on port 445 (SMB)
+      - NET_BIND_SERVICE
+      # Access the shares as the connected user
+      - SETGID
+      - SETUID
+      # Let Samba drop its own capabilities
+      - SETPCAP
+      # Avahi (discovery by Linux and macOS)
+      - SYS_CHROOT
+      # wsdd2 (discovery by Windows)
+      - NET_ADMIN
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    pids_limit: 256
     env_file:
       - samba.env
-      - samba.secrets.env
+    secrets:
+      - samba_ludelafo_password
+      - samba_heaspery_password
     environment:
       - CONFIG_FILE=/config/config.yaml
     network_mode: host

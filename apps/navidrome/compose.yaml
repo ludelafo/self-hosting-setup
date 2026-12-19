@@ -1,5 +1,5 @@
 networks:
-  traefik_network:
+  traefik_navidrome_network:
     external: true
 
 services:
@@ -7,15 +7,24 @@ services:
     container_name: ${NAVIDROME_CONTAINER_NAME}
     image: deluan/navidrome:0.65.0
     restart: unless-stopped
+    user: ${NAVIDROME_UID}:${NAVIDROME_GID}
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    pids_limit: 256
     env_file:
       - navidrome.env
       - navidrome.secrets.env
     environment:
       - ND_DATAFOLDER=/config
       - ND_MUSICFOLDER=/media
-    user: 1000:1000
     networks:
-      - traefik_network
+      - traefik_navidrome_network
     expose:
       - 4533
     volumes:
@@ -24,6 +33,8 @@ services:
     labels:
       ## Traefik
       - traefik.enable=true
+      # Docker network
+      - traefik.docker.network=traefik_navidrome_network
       # Router
       - traefik.http.routers.${NAVIDROME_CONTAINER_NAME}.entryPoints=websecure
       - traefik.http.routers.${NAVIDROME_CONTAINER_NAME}.rule=Host(`${NAVIDROME_FQDN}`)

@@ -1,5 +1,5 @@
 networks:
-  traefik_network:
+  traefik_frankenphp_network:
     external: true
 
 services:
@@ -7,24 +7,42 @@ services:
     container_name: ${FRANKENPHP_CONTAINER_NAME}
     image: dunglas/frankenphp:1.14.2-php8.5-alpine
     restart: unless-stopped
+    user: ${FRANKENPHP_UID}:${FRANKENPHP_GID}
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /data:uid=${FRANKENPHP_UID},gid=${FRANKENPHP_GID},mode=0700
+      - /config:uid=${FRANKENPHP_UID},gid=${FRANKENPHP_GID},mode=0700
+    cap_drop:
+      - ALL
+    cap_add:
+      # Only needed to start the binary, which carries this file capability
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    pids_limit: 256
     environment:
-      # Serve plain HTTP only, TLS is terminated by Traefik
-      - SERVER_NAME=:80
+      # Serve plain HTTP only (TLS is terminated by Traefik), on a port above
+      # 1024 as FrankenPHP does not run as root
+      - SERVER_NAME=:8080
       - CADDY_SERVER_EXTRA_DIRECTIVES=${CADDY_SERVER_EXTRA_DIRECTIVES}
     networks:
-      - traefik_network
+      - traefik_frankenphp_network
     expose:
-      - 80
+      - 8080
     volumes:
       - ${FRANKENPHP_PUBLIC_PATH}:/app/public:ro
     labels:
       ## Traefik
       - traefik.enable=true
+      # Docker network
+      - traefik.docker.network=traefik_frankenphp_network
       # Router
       - traefik.http.routers.${FRANKENPHP_CONTAINER_NAME}.entryPoints=websecure
       - traefik.http.routers.${FRANKENPHP_CONTAINER_NAME}.rule=Host(`${FRANKENPHP_FQDN}`)
       # Service
-      - traefik.http.services.${FRANKENPHP_CONTAINER_NAME}.loadbalancer.server.port=80
+      - traefik.http.services.${FRANKENPHP_CONTAINER_NAME}.loadbalancer.server.port=8080
       ## Dynacat
       - dynacat.name=FrankenPHP
       # https://github.com/Panonim/dynacat/blob/main/docs/docs/configuration.md#icons

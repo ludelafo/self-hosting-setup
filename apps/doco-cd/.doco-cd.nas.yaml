@@ -41,6 +41,8 @@ environment:
   # Hub
   BESZEL_CONTAINER_NAME: beszel
   BESZEL_DATA_PATH: /srv/apps/beszel/beszel_data
+  BESZEL_UID: "2004"
+  BESZEL_GID: "2004"
   # Agent
   BESZEL_AGENT_CONTAINER_NAME: beszel-agent
   BESZEL_AGENT_DATA_PATH: /srv/apps/beszel/beszel_agent_data
@@ -61,6 +63,8 @@ working_dir: apps/dynacat
 environment:
   DYNACAT_FQDN: m3w.ch
   DYNACAT_CONTAINER_NAME: dynacat
+  DYNACAT_UID: "2003"
+  DYNACAT_GID: "2003"
   # Docker socket proxy
   DYNACAT_SOCKET_PROXY_CONTAINER_NAME: dynacat-socket-proxy
   DYNACAT_DOCKER_GID: "973"
@@ -72,6 +76,8 @@ working_dir: apps/gatus
 environment:
   GATUS_FQDN: gatus.m3w.ch
   GATUS_CONTAINER_NAME: gatus
+  GATUS_UID: "2002"
+  GATUS_GID: "2002"
   GATUS_DATA_PATH: /srv/apps/gatus/data
 
 
@@ -81,6 +87,8 @@ environment:
 # working_dir: apps/minecraft-server
 # environment:
 #   MINECRAFT_SERVER_CONTAINER_NAME: minecraft-server
+#   MINECRAFT_SERVER_UID: "2009"
+#   MINECRAFT_SERVER_GID: "2009"
 #   MINECRAFT_SERVER_DATA_PATH: /srv/apps/minecraft-server/data
 
 ---
@@ -90,6 +98,8 @@ working_dir: apps/navidrome
 environment:
   NAVIDROME_FQDN: navidrome.m3w.ch
   NAVIDROME_CONTAINER_NAME: navidrome
+  NAVIDROME_UID: "2005"
+  NAVIDROME_GID: "2005"
   NAVIDROME_CONFIG_PATH: /srv/apps/navidrome/config
   NAVIDROME_MEDIA_PATH: /srv/storage/public/media/listening
 
@@ -108,6 +118,8 @@ working_dir: apps/pocket-id
 environment:
   POCKET_ID_FQDN: auth.m3w.ch
   POCKET_ID_CONTAINER_NAME: pocket-id
+  POCKET_ID_UID: "2007"
+  POCKET_ID_GID: "2007"
   POCKET_ID_DATA_PATH: /srv/apps/pocket-id/data
 
 ---
@@ -117,6 +129,8 @@ working_dir: apps/qbittorrent
 environment:
   QBITTORRENT_FQDN: qbittorrent.m3w.ch
   QBITTORRENT_CONTAINER_NAME: qbittorrent
+  QBITTORRENT_UID: "2008"
+  QBITTORRENT_GID: "100"
   QBITTORRENT_CONFIG_PATH: /srv/apps/qbittorrent/config
   QBITTORRENT_DOWNLOADS_PATH: /srv/storage/public
 
@@ -129,6 +143,7 @@ environment:
   RESTICPROFILE_CONTAINER_NAME: resticprofile-ludelafo
   RESTICPROFILE_STORAGE_PATH: /srv/storage/private/ludelafo
   RESTICPROFILE_BACKUPS_PATH: /srv/backups/ludelafo
+  RESTICPROFILE_CACHE_PATH: /srv/apps/resticprofile-ludelafo/cache
 
 
 # ---
@@ -140,6 +155,7 @@ environment:
 #   RESTICPROFILE_CONTAINER_NAME: resticprofile-heaspery
 #   RESTICPROFILE_STORAGE_PATH: /srv/storage/private/heaspery
 #   RESTICPROFILE_BACKUPS_PATH: /srv/backups/heaspery
+#   RESTICPROFILE_CACHE_PATH: /srv/apps/resticprofile-heaspery/cache
 
 ---
 # Samba
@@ -188,6 +204,8 @@ working_dir: apps/traefik
 environment:
   TRAEFIK_FQDN: traefik.m3w.ch
   TRAEFIK_CONTAINER_NAME: traefik
+  TRAEFIK_UID: "2006"
+  TRAEFIK_GID: "2006"
   # Docker socket proxy
   TRAEFIK_SOCKET_PROXY_CONTAINER_NAME: traefik-socket-proxy
   TRAEFIK_DOCKER_GID: "973"

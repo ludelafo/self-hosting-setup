@@ -1,6 +1,6 @@
 {
   "name": "ludelafo's self-hosting setup Development Container",
-  "image": "mcr.microsoft.com/devcontainers/base:trixie",
+  "image": "mcr.microsoft.com/devcontainers/base:2.2.7-trixie",
   // Set environment variables for the container
   "containerEnv": {
     "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
@@ -10,12 +10,12 @@
   "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached",
   "workspaceFolder": "/workspace",
   "features": {
-    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {},
-    "ghcr.io/devcontainers-extra/features/sops:1": {},
-    "ghcr.io/devcontainers/features/docker-in-docker:4": {
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0.5": {},
+    "ghcr.io/devcontainers-extra/features/sops:1.0.15": {},
+    "ghcr.io/devcontainers/features/docker-in-docker:4.1.4": {
       "moby": false
     },
-    "ghcr.io/devcontainers/features/node:2": {
+    "ghcr.io/devcontainers/features/node:2.1.2": {
       "version": "26"
     }
   },

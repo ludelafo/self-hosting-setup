@@ -13,13 +13,13 @@ which runs on the NAS. It resolves the domain names of the applications to the
 NAS from the local network, and blocks the ads and trackers for every device of
 the network, without installing anything on them.
 
-| Setting      | Value                             |
-| ------------ | --------------------------------- |
-| DNS server   | `192.168.1.2` (the NAS)           |
-| DHCP range   | `192.168.1.11` to `192.168.1.249` |
-| Gateway      | `192.168.1.1` (the router)        |
-| Local domain | `m3w.ch`                          |
-| Interface    | <https://adguard.m3w.ch>          |
+| Setting      | Value                                                          |
+| ------------ | -------------------------------------------------------------- |
+| DNS server   | `192.168.1.2` (the NAS)                                        |
+| DHCP range   | `192.168.1.11` to `192.168.1.249`                              |
+| Gateway      | `192.168.1.1` (the router)                                     |
+| Local domain | `m3w.ch`                                                       |
+| Interface    | <192.168.1.2:8053> or <https://adguard.m3w.ch> once configured |
 
 ## Deploy AdGuard Home
 
@@ -27,12 +27,28 @@ AdGuard Home uses the network of the NAS directly (`network_mode: host`): the
 DHCP server must receive the broadcasts of the devices, and the DNS server must
 answer on port `53` of the NAS.
 
-```yaml
+It runs as `root`, as it cannot listen on port `53` otherwise on the network of
+the NAS, but with only the capabilities it needs: listen on the ports below
+`1024` (`NET_BIND_SERVICE`) and receive the DHCP requests (`NET_RAW`).
+
+``` yaml
 services:
   adguard-home:
     container_name: ${ADGUARD_HOME_CONTAINER_NAME}
-    image: adguard/adguardhome:v1.0.1
+    image: adguard/adguardhome:v1.0.2
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+      - NET_RAW
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    pids_limit: 256
     network_mode: host
     volumes:
       - ${ADGUARD_HOME_CONFIG_PATH}:/opt/adguardhome/conf
@@ -42,7 +58,7 @@ services:
 It is deployed by [Doco-CD](../01-configuration-management/index.md) with the
 following entry of `apps/doco-cd/.doco-cd.nas.yaml`:
 
-```yaml
+``` yaml
 ---
 # AdGuard Home
 name: adguard-home
@@ -62,7 +78,7 @@ As AdGuard Home is not on the network of the reverse proxy, the reverse proxy
 reaches it with a route of its dynamic configuration (see
 [Reverse proxy](../03-reverse-proxy/index.md)):
 
-```yaml
+``` yaml
 http:
   routers:
     adguard-home:
@@ -84,7 +100,7 @@ The rest of the configuration is set in the `AdGuardHome.yaml` file of the
 configuration directory. AdGuard Home is stopped while the file is edited, as it
 overwrites the file on exit:
 
-```bash
+``` bash
 docker stop adguard-home
 sudo nano /srv/apps/adguard-home/config/AdGuardHome.yaml
 docker start adguard-home
@@ -93,25 +109,15 @@ docker start adguard-home
 The custom filtering rules resolve `m3w.ch` and all its subdomains to the NAS,
 so the applications are reached directly on the local network:
 
-```yaml
+!!! tip
+
+    All requests for `m3w.ch` and its subdomains are redirected to the NAS, except for the `CNAME`, `NS`, `SOA` and `TXT` records, which are needed for Let's Encrypt to validate the domain ownership.
+
+``` yaml
 user_rules:
   - "## m3w.ch"
   - "||m3w.ch^$dnsrewrite=192.168.1.2,dnstype=~CNAME|~NS|~SOA|~TXT"
-  - "## PlayStation Network"
-  - "||akadns.net^"
-  - "||akamai.net^"
-  - "||edgesuite.net^"
-  - "||playstation.com^"
-  - "||playstation.net^"
-  - "||psndl.net^"
-  - "## Sony PlayStation 5: resolve every domain to the NAS (served by
-    FrankenPHP)"
-  - "||*^$client='192.168.1.8',dnsrewrite=192.168.1.2"
 ```
-
-Thanks to the first rule, a new application needs no change of the DNS server:
-its subdomain already resolves to the NAS. The other rules block the PlayStation
-Network and redirect every request of the PlayStation 5 to the NAS.
 
 ## Configure the DHCP server
 
@@ -119,7 +125,7 @@ Only one DHCP server must answer on the network: the DHCP server of the router
 is disabled, and AdGuard Home gives the IP addresses instead. The configuration
 matches the [network](../../02-hardware/03-network/index.md):
 
-```yaml
+``` yaml
 dhcp:
   enabled: true
   interface_name: nic0

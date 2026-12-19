@@ -1,3 +1,46 @@
+networks:
+  # Network of Traefik for its own access to the outside (Let's Encrypt, its
+  # plugins, Pocket ID). No application joins it.
+  traefik_network:
+    name: traefik_network
+  # One network per application, shared by Traefik and this application only:
+  # the applications cannot reach each other (some of them, like qBittorrent and
+  # Syncthing, rely on the authentication of Traefik). The applications join
+  # their network as `external`, so Traefik must be deployed first. A network
+  # is `internal` (no access to the outside) when its application does not need
+  # it.
+  traefik_beszel_network:
+    name: traefik_beszel_network
+  traefik_dynacat_network:
+    name: traefik_dynacat_network
+  traefik_frankenphp_network:
+    name: traefik_frankenphp_network
+    internal: true
+  traefik_gatus_network:
+    name: traefik_gatus_network
+  traefik_minecraft-server_network:
+    name: traefik_minecraft-server_network
+  traefik_navidrome_network:
+    name: traefik_navidrome_network
+  traefik_plantuml_network:
+    name: traefik_plantuml_network
+    internal: true
+  traefik_pocket-id_network:
+    name: traefik_pocket-id_network
+  traefik_qbittorrent_network:
+    name: traefik_qbittorrent_network
+  traefik_syncthing-heaspery_network:
+    name: traefik_syncthing-heaspery_network
+  traefik_syncthing-ludelafo_network:
+    name: traefik_syncthing-ludelafo_network
+  traefik_wg-easy_network:
+    name: traefik_wg-easy_network
+    internal: true
+  # Private network between Traefik and its Docker socket proxy only (no access
+  # to the outside)
+  traefik_socket_proxy_network:
+    internal: true
+
 # The configuration files of Traefik. Docker Compose replaces the `${...}`
 # variables with the values of the deployment configuration file of the server
 # (`.doco-cd.<target>.yaml`) when the container is created. `$${...}` is written
@@ -21,12 +64,24 @@ configs:
 
       ping: {}
 
+      # The connections from Traefik to the applications: the same restrictions
+      # as the connections of the clients (`tls.options.default` below), in case
+      # an application is reached with HTTPS
+      serversTransport:
+        minVersion: VersionTLS13
+        curvePreferences:
+          - X25519MLKEM768
+          - SecP256r1MLKEM768
+          - SecP384r1MLKEM1024
+          - MLKEM1024
+
       providers:
         docker:
           # The Docker API is reached through the socket proxy of this stack
           endpoint: tcp://traefik-socket-proxy:2375
           exposedByDefault: false
-          network: traefik_network
+          # No default network: each application sets the network to reach it
+          # with the `traefik.docker.network` label
         file:
           filename: /etc/traefik/dynamic.yaml
           watch: true
@@ -146,19 +201,20 @@ configs:
             # Only allow TLS 1.3. Its cipher suites are not configurable and are all
             # secure.
             minVersion: VersionTLS13
+            # Only allow post-quantum key exchanges.
+            curvePreferences:
+              - X25519MLKEM768
+              - SecP256r1MLKEM768
+              - SecP384r1MLKEM1024
+              - MLKEM1024
 
-networks:
-  traefik_network:
-    name: traefik_network
-  # Private network between Traefik and its Docker socket proxy only (no access
-  # to the outside)
-  traefik_socket_proxy_network:
-    internal: true
+secrets:
+  # The token of the Infomaniak API, for the DNS challenge of Let's Encrypt
+  # (encrypted with SOPS)
+  infomaniak_access_token:
+    file: traefik.infomaniak-access-token.secret
 
 services:
-  # Read-only access to the Docker API for the Docker provider of Traefik,
-  # instead of mounting the Docker socket in Traefik (exposed to the internet)
-  # https://github.com/wollomatic/socket-proxy
   traefik-socket-proxy:
     container_name: ${TRAEFIK_SOCKET_PROXY_CONTAINER_NAME}
     image: wollomatic/socket-proxy:1.14.0
@@ -194,12 +250,31 @@ services:
 
   traefik:
     container_name: ${TRAEFIK_CONTAINER_NAME}
-    image: traefik:v3.8
+    image: traefik:v3.8.3
     command:
       - --configFile=/etc/traefik/static.yaml
     restart: unless-stopped
+    user: ${TRAEFIK_UID}:${TRAEFIK_GID}
+    sysctls:
+      # Listen on ports 80 and 443 without root (only inside the container)
+      - net.ipv4.ip_unprivileged_port_start=0
+    # No `read_only`: Docker Compose cannot write the `configs` above (with
+    # `content`) in a read-only container. As Traefik runs without root and
+    # without capabilities, it cannot change the files of its image anyway.
+    tmpfs:
+      - /plugins-storage:uid=${TRAEFIK_UID},gid=${TRAEFIK_GID},mode=0700
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    pids_limit: 256
     env_file:
       - traefik.secrets.env
+    secrets:
+      - infomaniak_access_token
+    environment:
+      - INFOMANIAK_ACCESS_TOKEN_FILE=/run/secrets/infomaniak_access_token
     # AdGuard Home first, then a public resolver as fallback: at boot, AdGuard
     # Home may not be started yet and Traefik must resolve `plugins.traefik.io`
     # to download its plugins (it does not retry afterwards)
@@ -209,8 +284,22 @@ services:
     depends_on:
       - traefik-socket-proxy
     networks:
-      - traefik_network
-      - traefik_socket_proxy_network
+      # Default gateway (access to the outside)
+      traefik_network:
+        gw_priority: 1
+      traefik_socket_proxy_network:
+      traefik_beszel_network:
+      traefik_dynacat_network:
+      traefik_frankenphp_network:
+      traefik_gatus_network:
+      traefik_minecraft-server_network:
+      traefik_navidrome_network:
+      traefik_plantuml_network:
+      traefik_pocket-id_network:
+      traefik_qbittorrent_network:
+      traefik_syncthing-heaspery_network:
+      traefik_syncthing-ludelafo_network:
+      traefik_wg-easy_network:
     ports:
       - 80:80
       - 443:443
@@ -229,6 +318,7 @@ services:
     labels:
       ## Traefik
       - traefik.enable=true
+      # Docker network
       # Router
       - traefik.http.routers.${TRAEFIK_CONTAINER_NAME}.entryPoints=websecure
       - traefik.http.routers.${TRAEFIK_CONTAINER_NAME}.rule=Host(`${TRAEFIK_FQDN}`)

@@ -1,5 +1,5 @@
 networks:
-  traefik_network:
+  traefik_dynacat_network:
     external: true
   # Private network between Dynacat and its Docker socket proxy only (no access
   # to the outside)
@@ -47,12 +47,23 @@ services:
     container_name: ${DYNACAT_CONTAINER_NAME}
     image: panonim/dynacat:3.0.4
     restart: unless-stopped
+    user: ${DYNACAT_UID}:${DYNACAT_GID}
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.cache
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    pids_limit: 256
     env_file:
       - dynacat.env
     depends_on:
       - dynacat-socket-proxy
     networks:
-      - traefik_network
+      - traefik_dynacat_network
       - dynacat_socket_proxy_network
     expose:
       - 8080
@@ -61,6 +72,8 @@ services:
     labels:
       ## Traefik
       - traefik.enable=true
+      # Docker network
+      - traefik.docker.network=traefik_dynacat_network
       # Router
       - traefik.http.routers.${DYNACAT_CONTAINER_NAME}.entryPoints=websecure
       - traefik.http.routers.${DYNACAT_CONTAINER_NAME}.rule=Host(`${DYNACAT_FQDN}`)

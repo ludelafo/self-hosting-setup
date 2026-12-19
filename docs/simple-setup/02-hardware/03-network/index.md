@@ -5,7 +5,7 @@ comments: true
 
 # Network
 
-The ISP provides a 10 Gbps fiber connection. They provide a
+The ISP provides a
 [yallo Home Fiber Box 2](https://support.yallo.ch/en/ZvauVBEAACUAgSSU-installation-home-fiber-box-2)
 router with a dedicated 10 GbE port.
 
@@ -13,7 +13,7 @@ The local network is configured as follows:
 
 - A single subnet with the `192.168.1.0/24` range.
 - The router has a fixed `192.168.1.1` IP address.
-- The server is connected to the router via the 10 GbE connection.
+- The server is connected to the router via the 2.5 GbE connection.[^why-2-5gbe]
 - The server has a fixed `192.168.1.2` IP address.
 - The server is configured to provide DHCP and DNS services for the local
   network from range `192.168.1.11` to `192.168.1.249` with a subnet mask of
@@ -150,3 +150,7 @@ from the router, and now all devices on the local network use the DNS server
 running on the server, using IPv4.
 
 The info page was very helpful to troubleshoot this very specific issue.
+
+<!-- Footnotes -->
+
+[^why-2-5gbe]: The server is connected to the router via the 2.5 GbE connection to reduce power consumption and heat generation (see TODO). The bottleneck is the hard drives, which are connected via SATA capped at ~120 MB/s, and not the network so the 2.5 GbE connection is more than enough for the server's needs.

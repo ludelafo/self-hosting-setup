@@ -27,16 +27,19 @@ without being reachable from the Internet.
 
 Create an API token on Infomaniak (see the
 [lego documentation](https://go-acme.github.io/lego/dns/infomaniak/)) and store
-it in the encrypted secrets of Traefik (`traefik.secrets.env`), as
-`INFOMANIAK_ACCESS_TOKEN`.
+it in an encrypted secret file (`traefik.infomaniak-access-token.secret`), read
+by Traefik with `INFOMANIAK_ACCESS_TOKEN_FILE` (see
+[Manage the secrets](../01-configuration-management/index.md#manage-the-secrets)).
 
 Traefik stores the certificates in an `acme.json` file, which must exist and
-only be readable by `root` before Traefik starts:
+only be readable by the user of Traefik (UID `2006`, see
+[Users of the applications](../../03-software/06-users-and-groups/index.md#users-of-the-applications))
+before Traefik starts:
 
 ```bash
 # Create the file of the certificates
-sudo install --directory /srv/apps/traefik/data
-sudo install --mode 0600 --owner root --group root /dev/null /srv/apps/traefik/data/acme.json
+sudo install --directory --owner 2006 --group 2006 /srv/apps/traefik/data
+sudo install --mode 0600 --owner 2006 --group 2006 /dev/null /srv/apps/traefik/data/acme.json
 ```
 
 ## Configure Traefik
@@ -59,7 +62,8 @@ providers:
   docker:
     endpoint: tcp://traefik-socket-proxy:2375
     exposedByDefault: false
-    network: traefik_network
+    # No default network: each application sets the network to reach it with
+    # the `traefik.docker.network` label
   # The rest of the configuration
   file:
     filename: /etc/traefik/traefik_dynamic.yaml
@@ -126,8 +130,8 @@ applications:
 
 Traefik reads the labels of the containers from the Docker API. The Docker
 socket gives full control over the NAS, even when it is mounted read-only (`:ro`
-only protects the file, not the API behind it), and Traefik is the only
-application reachable from the outside.
+only protects the file, not the API behind it), and Traefik receives the
+requests of every client of the network and the VPN.
 
 Traefik therefore does not mount the Docker socket: it reaches the Docker API
 through [socket-proxy](https://github.com/wollomatic/socket-proxy), a small
@@ -154,17 +158,49 @@ Docker socket: it creates and deletes containers, so a proxy would not limit it.
     with its method and path. Add it to the `-allow...` rules if Traefik needs
     it.
 
+## Separate the applications
+
+Each application has its own network, shared with Traefik only
+(`traefik_<application>_network`): the applications cannot reach each other,
+only Traefik can reach them. This matters because some applications rely on the
+authentication of Traefik and have none of their own (qBittorrent, Syncthing,
+see
+[Add an application without OpenID Connect](../../05-extend-the-setup/03-add-an-application-without-openid-connect/index.md)):
+on a network shared by all the applications, any of them could reach them
+without logging in.
+
+The networks are created by Traefik, which joins all of them. Each application
+joins its network as `external`, and tells Traefik which network to use to reach
+it with the `traefik.docker.network` label (see
+[Add an application](../../05-extend-the-setup/01-add-an-application-without-authentication/index.md#create-the-application)).
+
+The network of an application that does not need the outside (PlantUML,
+FrankenPHP, the web interface of WireGuard Easy) is `internal: true`: the
+application can answer Traefik, but cannot reach the internet. The others keep
+the access to the outside (to download artwork, check for updates, send
+notifications, reach Pocket ID by its domain name, etc.).
+
+Traefik itself reaches the outside (Let's Encrypt, its plugins, Pocket ID)
+through its own network, `traefik_network`, which is its default gateway.
+
 ## Deploy Traefik
 
-The Compose file of Traefik creates the `traefik_network` network, which the
-applications join to be reached. Traefik must therefore be deployed before the
-other applications.
+The Compose file of Traefik creates the networks of the applications, which they
+join to be reached. Traefik must therefore be deployed before the other
+applications.
 
 ```yaml
 networks:
+  # The access of Traefik to the outside
   traefik_network:
     name: traefik_network
   traefik_socket_proxy_network:
+    internal: true
+  # One network per application (the others are declared the same way)
+  traefik_navidrome_network:
+    name: traefik_navidrome_network
+  traefik_plantuml_network:
+    name: traefik_plantuml_network
     internal: true
 
 services:
@@ -194,8 +230,21 @@ services:
     command:
       - --configFile=/etc/traefik/traefik_static.yaml
     restart: unless-stopped
+    # Its own user, without root (see Harden the containers)
+    user: ${TRAEFIK_UID}:${TRAEFIK_GID}
+    # Listen on ports 80 and 443 without root (only inside the container)
+    sysctls:
+      - net.ipv4.ip_unprivileged_port_start=0
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     env_file:
       - traefik.secrets.env
+    secrets:
+      - infomaniak_access_token
+    environment:
+      - INFOMANIAK_ACCESS_TOKEN_FILE=/run/secrets/infomaniak_access_token
     # AdGuard Home first, then a public resolver as fallback: at boot, AdGuard
     # Home may not be started yet and Traefik must resolve `plugins.traefik.io`
     # to download its plugins (it does not retry afterwards)
@@ -205,8 +254,13 @@ services:
     depends_on:
       - traefik-socket-proxy
     networks:
-      - traefik_network
-      - traefik_socket_proxy_network
+      # Default gateway (access to the outside)
+      traefik_network:
+        gw_priority: 1
+      traefik_socket_proxy_network:
+      traefik_navidrome_network:
+      traefik_plantuml_network:
+      # ... one per application
     ports:
       - 80:80
       - 443:443
@@ -235,6 +289,8 @@ working_dir: apps/traefik
 environment:
   TRAEFIK_FQDN: traefik.m3w.ch
   TRAEFIK_CONTAINER_NAME: traefik
+  TRAEFIK_UID: "2006"
+  TRAEFIK_GID: "2006"
   TRAEFIK_SOCKET_PROXY_CONTAINER_NAME: traefik-socket-proxy
   TRAEFIK_DOCKER_GID: "973"
   TRAEFIK_DATA_PATH: /srv/apps/traefik/data

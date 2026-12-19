@@ -1,10 +1,11 @@
 # SOPS configuration
 # https://getsops.io/docs/#using-sops-yaml-conf-to-select-kms-pgp-and-age-for-new-files
 #
-# Every `*.secrets.env` file is encrypted for all the age public keys listed
-# below. See `apps/doco-cd/README.md` for the whole workflow.
+# Every `*.secrets.env` file (environment variables) and `*.secret` file (one
+# value, mounted as a Docker secret) is encrypted for all the age public keys
+# listed below. See `apps/doco-cd/README.md` for the whole workflow.
 creation_rules:
-  - path_regex: \.secrets\.env$
+  - path_regex: \.secrets\.env$|\.secret$
     # Comma-separated list of age public keys allowed to decrypt the files
     age: >-
       age1fusytey4hz07jku67sl6gm8xjzy4slm6xkj0hwrrywztqdt77pgqq82dcn,

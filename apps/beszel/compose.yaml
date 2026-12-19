@@ -1,29 +1,43 @@
 networks:
-  traefik_network:
+  traefik_beszel_network:
     external: true
 
 volumes:
   # Shares the Unix socket of the Docker socket proxy with the agent. Kept in
-  # memory, and only accessible by the user of the proxy (and root).
+  # memory, and only accessible by the user of the proxy and the `root` group
+  # (the agent).
   beszel_socket_proxy:
     driver: local
     driver_opts:
       type: tmpfs
       device: tmpfs
-      o: size=1k,uid=65534,gid=0,mode=0700,noexec
+      o: size=1k,uid=65534,gid=0,mode=0750,noexec
+
+secrets:
+  # The token of the agent, given by the hub (encrypted with SOPS)
+  agent_token:
+    file: beszel_agent.token.secret
 
 services:
   beszel:
     container_name: ${BESZEL_CONTAINER_NAME}
-    image: henrygd/beszel:0.21
+    image: henrygd/beszel:0.21.2
     restart: unless-stopped
+    user: ${BESZEL_UID}:${BESZEL_GID}
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    pids_limit: 256
     env_file:
       - beszel.env
       - beszel.secrets.env
     environment:
       - APP_URL=https://${BESZEL_FQDN}
     networks:
-      - traefik_network
+      - traefik_beszel_network
     expose:
       - 8090
     volumes:
@@ -35,6 +49,8 @@ services:
     labels:
       ## Traefik
       - traefik.enable=true
+      # Docker network
+      - traefik.docker.network=traefik_beszel_network
       # Router
       - traefik.http.routers.${BESZEL_CONTAINER_NAME}.entryPoints=websecure
       - traefik.http.routers.${BESZEL_CONTAINER_NAME}.rule=Host(`${BESZEL_FQDN}`)
@@ -49,17 +65,23 @@ services:
       - dynacat.category=infrastructure
 
   # Read-only access to the Docker API for the agent, instead of mounting the
-  # Docker socket in the agent. The agent uses the network of the host, so it
-  # cannot join a private network: the proxy exposes a Unix socket instead of a
-  # TCP port.
+  # Docker socket in the agent. Unlike Traefik and Dynacat, the agent uses the
+  # network of the host, so it cannot share a private network with its proxy: a
+  # TCP port would be reachable by any process or container of the host. The
+  # proxy exposes a Unix socket instead, only accessible through the volume
+  # above.
   # https://github.com/wollomatic/socket-proxy
   beszel-socket-proxy:
     container_name: ${BESZEL_SOCKET_PROXY_CONTAINER_NAME}
     image: wollomatic/socket-proxy:1.14.0
     restart: unless-stopped
-    # Unprivileged user, member of the `docker` group of the host to read the
-    # Docker socket
-    user: 65534:${BESZEL_DOCKER_GID}
+    # Unprivileged user, with the `root` group as main group, which owns the
+    # Unix socket: the agent runs as root without the capabilities to bypass the
+    # file permissions
+    user: 65534:0
+    group_add:
+      # The `docker` group of the host, to read the Docker socket
+      - ${BESZEL_DOCKER_GID}
     read_only: true
     cap_drop:
       - ALL
@@ -69,6 +91,7 @@ services:
     network_mode: none
     command:
       - -proxysocketendpoint=/run/socket-proxy/docker.sock
+      - -proxysocketendpointfilemode=0660
       # The API calls of the agent (containers statistics, details and logs,
       # images digests to check for updates). `^` and `$` are added by the
       # proxy.
@@ -82,13 +105,22 @@ services:
 
   beszel-agent:
     container_name: ${BESZEL_AGENT_CONTAINER_NAME}
-    image: henrygd/beszel-agent:0.21-alpine
+    image: henrygd/beszel-agent:0.21.2-alpine
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
     cap_add:
       # Read the S.M.A.R.T. data of the disks
       - SYS_RAWIO
       # Read the S.M.A.R.T. data of the NVMe SSD
       - SYS_ADMIN
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    pids_limit: 256
     devices:
       # Disks to read the S.M.A.R.T. data from
       - ${BESZEL_NVME0_DEVICE}:/dev/nvme0
@@ -96,8 +128,10 @@ services:
       - ${BESZEL_SDB_DEVICE}:/dev/sdb
     env_file:
       - beszel_agent.env
-      - beszel_agent.secrets.env
+    secrets:
+      - agent_token
     environment:
+      - BESZEL_AGENT_TOKEN_FILE=/run/secrets/agent_token
       - BESZEL_AGENT_DISABLE_SSH=true
       - BESZEL_AGENT_HUB_URL=https://${BESZEL_FQDN}
       # The Unix socket of the Docker socket proxy

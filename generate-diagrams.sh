@@ -5,7 +5,7 @@ set -euo pipefail
 # Work in the documentation directory, wherever this script is run from
 WORKDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/docs" && pwd)"
 cd "$WORKDIR"
-PLANTUML_DOCKER_IMAGE="plantuml/plantuml:1.2026.2"
+PLANTUML_DOCKER_IMAGE="plantuml/plantuml:1.2026.10"
 
 ## Script
 # Check if PlantUML is available locally

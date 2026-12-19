@@ -136,11 +136,20 @@ beszel-agent:
   container_name: ${BESZEL_AGENT_CONTAINER_NAME}
   image: henrygd/beszel-agent:0.21-alpine
   restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop:
+    - ALL
   cap_add:
     # Read the S.M.A.R.T. data of the disks
     - SYS_RAWIO
     # Read the S.M.A.R.T. data of the NVMe SSD
     - SYS_ADMIN
+  security_opt:
+    - no-new-privileges:true
+  mem_limit: 128m
+  pids_limit: 256
   devices:
     # Disks to read the S.M.A.R.T. data from
     - ${BESZEL_NVME0_DEVICE}:/dev/nvme0
@@ -148,8 +157,10 @@ beszel-agent:
     - ${BESZEL_SDB_DEVICE}:/dev/sdb
   env_file:
     - beszel_agent.env
-    - beszel_agent.secrets.env
+  secrets:
+    - agent_token
   environment:
+    - BESZEL_AGENT_TOKEN_FILE=/run/secrets/agent_token
     - BESZEL_AGENT_DISABLE_SSH=true
     - BESZEL_AGENT_HUB_URL=https://${BESZEL_FQDN}
     - DOCKER_HOST=unix:///run/socket-proxy/docker.sock
@@ -168,16 +179,22 @@ the calls the agent needs (list and inspect the containers, read their
 statistics and logs, inspect the images to check for updates), as for Traefik
 (see
 [Access Docker through a socket proxy](../03-reverse-proxy/index.md#access-docker-through-a-socket-proxy)).
-The agent uses the network of the NAS, so it cannot join a private network with
-the proxy: the proxy has no network (`network_mode: none`) and exposes a Unix
-socket instead, in a small in-memory volume shared with the agent only:
+Unlike Traefik and Dynacat, the agent uses the network of the NAS, so it cannot
+share a private network with the proxy, and a TCP port would be reachable by any
+process or container of the NAS. The proxy has no network (`network_mode: none`)
+and exposes a Unix socket instead, in a small in-memory volume shared with the
+agent only. The agent runs as `root`, but without the capabilities to bypass the
+file permissions: the socket belongs to the `root` group, which is the main
+group of the proxy.
 
 ```yaml
 beszel-socket-proxy:
   container_name: ${BESZEL_SOCKET_PROXY_CONTAINER_NAME}
   image: wollomatic/socket-proxy:1.14.0
   restart: unless-stopped
-  user: 65534:${BESZEL_DOCKER_GID}
+  user: 65534:0
+  group_add:
+    - ${BESZEL_DOCKER_GID}
   read_only: true
   cap_drop:
     - ALL
@@ -186,6 +203,7 @@ beszel-socket-proxy:
   network_mode: none
   command:
     - -proxysocketendpoint=/run/socket-proxy/docker.sock
+    - -proxysocketendpointfilemode=0660
     - '-allowGET=(/v1\.[0-9]+)?/(version|containers/json|containers/[a-zA-Z0-9_.-]+/(json|stats|logs)|images/.+/json)'
   volumes:
     - /var/run/docker.sock:/var/run/docker.sock:ro
@@ -231,7 +249,8 @@ their `/extra-filesystems` mounts.
 To add a server, add a new system in the hub, with the name and the IP address
 of the server. The hub gives the public key and the token of the agent: the key
 is stored in `beszel_agent.env` (`BESZEL_AGENT_KEY`), the token in the encrypted
-`beszel_agent.secrets.env` (`BESZEL_AGENT_TOKEN`).
+secret file `beszel_agent.token.secret`, read by the agent with
+`BESZEL_AGENT_TOKEN_FILE`.
 
 To check, <https://beszel.m3w.ch> displays the NAS and the Raspberry Pi as up,
 with their disks.

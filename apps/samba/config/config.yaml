@@ -3,13 +3,13 @@ auth:
     group: users
     uid: 1001
     gid: 100
-    password: ${SAMBA_LUDELAFO_PASSWORD}
+    password_file: /run/secrets/samba_ludelafo_password
 
   - user: heaspery
     group: users
     uid: 1002
     gid: 100
-    password: ${SAMBA_HEASPERY_PASSWORD}
+    password_file: /run/secrets/samba_heaspery_password
 
 global:
   - "access based share enum = yes"

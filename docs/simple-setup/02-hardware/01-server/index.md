@@ -11,7 +11,7 @@ is used as the main server of this setup, with the following specifications:
 
 - CPU: Intel Pentium Gold 8505 5-core CPU.
 - RAM: 32 GB (2 x 16 GB DDR5 4800 MHz), an upgrade from the original 8 GB.
-- Storage: 4 bays 3.5" SATA HDD + 2 bays M.2 NVMe SSD.
+- Storage: 4 bays 3.5" SATA HDD + 3 bays M.2 NVMe SSD (one boot drive + two data drives).
 - Network: 10 GbE + 2.5 GbE LAN.
 
 !!! note "Why this server?"

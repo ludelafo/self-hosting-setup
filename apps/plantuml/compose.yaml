@@ -1,5 +1,5 @@
 networks:
-  traefik_network:
+  traefik_plantuml_network:
     external: true
 
 services:
@@ -7,13 +7,24 @@ services:
     container_name: ${PLANTUML_CONTAINER_NAME}
     image: plantuml/plantuml-server:v1.2026.10
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    pids_limit: 256
     networks:
-      - traefik_network
+      - traefik_plantuml_network
     expose:
       - 8080
     labels:
       ## Traefik
       - traefik.enable=true
+      # Docker network
+      - traefik.docker.network=traefik_plantuml_network
       # Router
       - traefik.http.routers.${PLANTUML_CONTAINER_NAME}.entryPoints=websecure
       - traefik.http.routers.${PLANTUML_CONTAINER_NAME}.rule=Host(`${PLANTUML_FQDN}`)

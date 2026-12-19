@@ -1,20 +1,35 @@
 networks:
-  traefik_network:
+  traefik_pocket-id_network:
     external: true
+
+secrets:
+  # The key that encrypts the data of Pocket ID (encrypted with SOPS)
+  encryption_key:
+    file: pocket-id.encryption-key.secret
 
 services:
   pocket-id:
     container_name: ${POCKET_ID_CONTAINER_NAME}
     image: ghcr.io/pocket-id/pocket-id:v2.19
     restart: unless-stopped
-    env_file:
-      - pocket-id.env
-      - pocket-id.secrets.env
+    user: ${POCKET_ID_UID}:${POCKET_ID_GID}
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    pids_limit: 256
     environment:
       - APP_URL=https://${POCKET_ID_FQDN}
       - TRUST_PROXY=true
+      - ENCRYPTION_KEY_FILE=/run/secrets/encryption_key
+    secrets:
+      - encryption_key
     networks:
-      - traefik_network
+      - traefik_pocket-id_network
     expose:
       - 1411
     volumes:
@@ -28,6 +43,8 @@ services:
     labels:
       ## Traefik
       - traefik.enable=true
+      # Docker network
+      - traefik.docker.network=traefik_pocket-id_network
       # Router
       - traefik.http.routers.${POCKET_ID_CONTAINER_NAME}.entryPoints=websecure
       - traefik.http.routers.${POCKET_ID_CONTAINER_NAME}.rule=Host(`${POCKET_ID_FQDN}`)

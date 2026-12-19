@@ -132,21 +132,43 @@ nwdiag {
     traefik [address = ":80, :443"]
   }
 
-  network traefik_network {
+  network traefik_beszel_network {
     address = "<Docker internal network>"
     color = "LightSalmon"
 
     traefik
     beszel
-    dynacat
-    gatus
   }
 
-  network traefik_network {
+  network traefik_dynacat_network {
     address = "<Docker internal network>"
     color = "LightSalmon"
 
+    traefik
+    dynacat
+  }
+
+  network traefik_gatus_network {
+    address = "<Docker internal network>"
+    color = "LightSalmon"
+
+    traefik
+    gatus
+  }
+
+  network traefik_pocket_id_network {
+    address = "<Docker internal network>"
+    color = "LightSalmon"
+
+    traefik
     pocket_id
+  }
+
+  network traefik_wg_easy_network {
+    address = "<Docker internal network>"
+    color = "LightSalmon"
+
+    traefik
     wg_easy
   }
 

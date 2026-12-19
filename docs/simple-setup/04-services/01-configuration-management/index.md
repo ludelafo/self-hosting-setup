@@ -103,6 +103,14 @@ age-keygen -o <path to the private key>
 age-keygen -y <path to the private key>
 ```
 
+On a server, the private key must belong to `root`: Doco-CD runs as `root`, but
+without the capability to read the files of the other users.
+
+``` bash
+sudo chown root:root <path to the private key>
+sudo chmod 600 <path to the private key>
+```
+
 The **public** keys (`age1...`) of every server and computer are listed in the
 [`.sops.yaml`](https://github.com/ludelafo/self-hosting-setup/blob/main/apps/doco-cd/.sops.yaml)
 file, in the `apps/doco-cd` directory.
@@ -112,6 +120,18 @@ file, in the `apps/doco-cd` directory.
     After adding a key, re-encrypt all the secrets and commit them before installing Doco-CD on the new server: a server can only deploy the applications whose secrets are encrypted for its key, including Doco-CD itself.
 
 ### Manage the secrets
+
+The secrets are stored in two kinds of encrypted files:
+
+- `*.secrets.env`: environment variables, loaded with `env_file` in the Compose
+  file.
+- `*.secret`: a single value, mounted as a file in the container with the
+  `secrets` of the Compose file (in `/run/secrets/<name>`). The application
+  reads it through a variable ending with `_FILE` (e.g.
+  `ENCRYPTION_KEY_FILE=/run/secrets/encryption_key`). Unlike an environment
+  variable, the value does not appear in `docker inspect`, which the socket
+  proxies of Traefik and Beszel allow. They are used for the applications that
+  support `_FILE` variables.
 
 With `sops` and a personal key, from the root of the repository. The
 `SOPS_CONFIG` environment variable gives the path of `.sops.yaml` (it is already
@@ -130,21 +150,74 @@ sops edit apps/my-application/my-application.secrets.env
 # Display the decrypted content
 sops decrypt apps/my-application/my-application.secrets.env
 
+# Create a secret file (one value, mounted as a Docker secret) from a value
+# typed in the terminal, without writing it unencrypted on the disk
+read -rs VALUE && printf '%s' "$VALUE" \
+  | sops encrypt --filename-override apps/my-application/my-application.my-secret.secret /dev/stdin \
+  > apps/my-application/my-application.my-secret.secret && unset VALUE
+
+# Edit or display a secret file, as the other secrets
+sops edit apps/my-application/my-application.my-secret.secret
+
 # Re-encrypt all the secrets after adding or removing a key in .sops.yaml
-sops updatekeys **/*.secrets.env
+sops updatekeys **/*.secrets.env **/*.secret
 ```
 
 Before committing, check that no secrets file is left unencrypted (this command
 must not display anything):
 
 ``` bash
-grep -L 'ENC\[' **/*.secrets.env
+grep -L 'ENC\[' **/*.secrets.env **/*.secret
 ```
 
 Doco-CD detects the encrypted files by their content and decrypts them with the
 key of the server before each deployment. If a file cannot be decrypted (e.g. it
 was not encrypted for the key of the server), the deployment of the application
 fails and the logs of Doco-CD name the file.
+
+### Switch to post-quantum keys
+
+The classic age keys (`age1...`) rely on X25519, which a future quantum computer
+could break. As the repository is public, its encrypted secrets can already be
+copied today and decrypted later ("harvest now, decrypt later"). The
+post-quantum age keys (`age1pq1...`, ML-KEM-768 combined with X25519) protect
+against this. They are created by age 1.4 or later, and supported by SOPS
+3.13.3 or later, including the one built in Doco-CD.
+
+The switch is done without interruption: each machine holds its old and its new
+private keys in the same file during the transition.
+
+On each server and computer, create a post-quantum key with a recent age (in a
+container, as the `age` package of Debian is older) and add it to the file of
+the private key (on a computer, the file given by `SOPS_AGE_KEY_FILE`):
+
+``` bash
+# Create the post-quantum key next to the private key (the public key is displayed)
+docker run --rm -v <directory of the private key>:/keys alpine \
+  sh -c 'apk add --quiet age && age-keygen -o /keys/pq.txt'
+
+# Add it to the file of the private key, which then holds both keys
+sudo sh -c 'cat <directory of the private key>/pq.txt >> <path to the private key>'
+sudo rm <directory of the private key>/pq.txt
+```
+
+On a server, check that the file still belongs to `root` with the mode `600`
+(see [Create the age keys](#create-the-age-keys)).
+
+Then, from the development container:
+
+1. Add the new public keys (`age1pq1...`) to `.sops.yaml`, next to the old ones.
+2. Re-encrypt all the secrets for the old and the new keys with
+   `sops updatekeys **/*.secrets.env **/*.secret`, then commit and deploy.
+3. Once the deployments work, remove the old public keys from `.sops.yaml`,
+   re-encrypt all the secrets again (same command), then commit and deploy.
+4. Remove the old private keys from the files of the private keys: the line
+   starting with `AGE-SECRET-KEY-1` and its comments above (the new key starts
+   with `AGE-SECRET-KEY-PQ-1`).
+
+!!! warning
+
+    The secrets encrypted with the old keys stay in the history of the repository. To protect them as well, change their values (new passwords, new tokens) once the switch is done. For a restic repository, add a new password with `restic key add`, then remove the old one with `restic key remove`, so the backups stay readable. Changing the encryption key of Pocket ID would make its data unreadable: keep it.
 
 ## Install Doco-CD
 
@@ -236,13 +309,19 @@ nothing to revert. However, the branch stays deployed until `main` moves on:
 - Doco-CD never deploys a commit that is an ancestor of the deployed one. If the
   branch was created from the latest `main`, the polls of `main` are skipped
   while the branch is deployed.
-- Merging the branch (or pushing any other commit to `main`) deploys `main`
+- Merging the branch (or any other pull request into `main`) deploys `main`
   again at the next poll.
-- To go back to `main` without merging, push an empty commit to `main`:
+- To go back to `main` without merging, merge a pull request into `main`, even
+  one with an empty commit (`main` is protected: it cannot be pushed to
+  directly), then merge the pull request on GitHub. If GitHub refuses to merge
+  it because it has no changes, change any file in it instead (for example a
+  comment):
 
 ``` bash
+git switch --create redeploy-main origin/main
 git commit --allow-empty -m "Redeploy main"
-git push
+git push --set-upstream origin redeploy-main
+gh pr create --fill
 ```
 
 - If the branch is behind `main`, deploying it temporarily removes the newer
@@ -250,6 +329,9 @@ git push
   test it for longer.
 - If the branch changes Doco-CD itself, Doco-CD updates itself from the branch
   too.
+
+More commands to follow and trigger the deployments are listed in the
+[Doco-CD cheat sheet](../../../miscellaneous/04-doco-cd-cheat-sheet/index.md).
 
 ??? info "Resources"
 

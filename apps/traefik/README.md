@@ -33,8 +33,8 @@ variables.
 Create a new file called `acme.json` (empty) in the data directory. This file is
 used by Traefik to store the ACME certificates obtained from Let's Encrypt.
 
-Make sure it has the right permissions (`0600`) and the right owner
-(`root:root`).
+Make sure it has the right permissions (`0600`) and the right owner (the user of
+Traefik, `TRAEFIK_UID:TRAEFIK_GID`, e.g. `2006:2006`).
 
 ## Additional resources
 
