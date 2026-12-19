@@ -1,3 +1,46 @@
+networks:
+  # Network of Traefik for its own access to the outside (Let's Encrypt, its
+  # plugins, Pocket ID). No application joins it.
+  traefik_network:
+    name: traefik_network
+  # One network per application, shared by Traefik and this application only:
+  # the applications cannot reach each other (some of them, like qBittorrent and
+  # Syncthing, rely on the authentication of Traefik). The applications join
+  # their network as `external`, so Traefik must be deployed first. A network
+  # is `internal` (no access to the outside) when its application does not need
+  # it.
+  traefik_beszel_network:
+    name: traefik_beszel_network
+  traefik_dynacat_network:
+    name: traefik_dynacat_network
+  traefik_frankenphp_network:
+    name: traefik_frankenphp_network
+    internal: true
+  traefik_gatus_network:
+    name: traefik_gatus_network
+  traefik_minecraft-server_network:
+    name: traefik_minecraft-server_network
+  traefik_navidrome_network:
+    name: traefik_navidrome_network
+  traefik_plantuml_network:
+    name: traefik_plantuml_network
+    internal: true
+  traefik_pocket-id_network:
+    name: traefik_pocket-id_network
+  traefik_qbittorrent_network:
+    name: traefik_qbittorrent_network
+  traefik_syncthing-heaspery_network:
+    name: traefik_syncthing-heaspery_network
+  traefik_syncthing-ludelafo_network:
+    name: traefik_syncthing-ludelafo_network
+  traefik_wg-easy_network:
+    name: traefik_wg-easy_network
+    internal: true
+  # Private network between Traefik and its Docker socket proxy only (no access
+  # to the outside)
+  traefik_socket_proxy_network:
+    internal: true
+
 # The configuration files of Traefik. Docker Compose replaces the `${...}`
 # variables with the values of the deployment configuration file of the server
 # (`.doco-cd.<target>.yaml`) when the container is created. `$${...}` is written
@@ -26,7 +69,8 @@ configs:
           # The Docker API is reached through the socket proxy of this stack
           endpoint: tcp://traefik-socket-proxy:2375
           exposedByDefault: false
-          network: traefik_network
+          # No default network: each application sets the network to reach it
+          # with the `traefik.docker.network` label
         file:
           filename: /etc/traefik/dynamic.yaml
           watch: true
@@ -146,50 +190,6 @@ configs:
             # Only allow TLS 1.3. Its cipher suites are not configurable and are all
             # secure.
             minVersion: VersionTLS13
-
-networks:
-  # Network of Traefik for its own access to the outside (Let's Encrypt, its
-  # plugins, Pocket ID). The applications still on it are moved to their own
-  # network below.
-  traefik_network:
-    name: traefik_network
-  # One network per application, shared by Traefik and this application only:
-  # the applications cannot reach each other (some of them, like qBittorrent and
-  # Syncthing, rely on the authentication of Traefik). The applications join
-  # their network as `external`, so Traefik must be deployed first. A network
-  # is `internal` (no access to the outside) when its application does not need
-  # it.
-  traefik_beszel_network:
-    name: traefik_beszel_network
-  traefik_dynacat_network:
-    name: traefik_dynacat_network
-  traefik_frankenphp_network:
-    name: traefik_frankenphp_network
-    internal: true
-  traefik_gatus_network:
-    name: traefik_gatus_network
-  traefik_minecraft-server_network:
-    name: traefik_minecraft-server_network
-  traefik_navidrome_network:
-    name: traefik_navidrome_network
-  traefik_plantuml_network:
-    name: traefik_plantuml_network
-    internal: true
-  traefik_pocket-id_network:
-    name: traefik_pocket-id_network
-  traefik_qbittorrent_network:
-    name: traefik_qbittorrent_network
-  traefik_syncthing-heaspery_network:
-    name: traefik_syncthing-heaspery_network
-  traefik_syncthing-ludelafo_network:
-    name: traefik_syncthing-ludelafo_network
-  traefik_wg-easy_network:
-    name: traefik_wg-easy_network
-    internal: true
-  # Private network between Traefik and its Docker socket proxy only (no access
-  # to the outside)
-  traefik_socket_proxy_network:
-    internal: true
 
 services:
   traefik-socket-proxy:

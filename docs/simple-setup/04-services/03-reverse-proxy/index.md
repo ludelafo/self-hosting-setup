@@ -59,7 +59,8 @@ providers:
   docker:
     endpoint: tcp://traefik-socket-proxy:2375
     exposedByDefault: false
-    network: traefik_network
+    # No default network: each application sets the network to reach it with
+    # the `traefik.docker.network` label
   # The rest of the configuration
   file:
     filename: /etc/traefik/traefik_dynamic.yaml
