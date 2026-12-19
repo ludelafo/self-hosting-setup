@@ -46,24 +46,38 @@ My main objectives are:
   maintain.
 - **Scalability**: add new services easily as my needs grow.
 
-## Two setups for two purposes
+## The setup
 
-I describe my setup in two versions: the one I run today, and the one I am
-working towards.
+The setup described on this website is the one I run today: the essentials,
+kept simple on purpose. It is effective, easy to maintain, and one I fully
+understand and can confidently manage. It is what my services and data rely on
+every day. Start with
+[Getting started](01-getting-started/01-required-hardware/index.md) to follow
+it step by step.
 
-The **simple setup** is my current production setup. It is effective, easy to
-maintain, and one I fully understand and can confidently manage. It is what my
-services and data rely on every day.
+The setup evolves over time. When it changes significantly, I will keep the
+previous one available as an older version of this website.
 
-The **advanced setup** is where I want to go. It is still a work in progress and
-a playground where I explore new ideas, features and configurations before
-deciding what is worth keeping. Each of its pages explains what would change
-from the simple setup and why.
+### Architecture
 
-- **[Simple setup](simple-setup/index.md)**: what I run today. One machine and
-  the essentials, kept simple on purpose.
-- **[Advanced setup](advanced-setup/index.md)**: where I am heading. More hosts,
-  virtualization and automation, explored step by step.
+The following diagram gives the big picture: the two servers (the NAS and the
+Raspberry Pi) and the services the setup relies on. The additional applications
+are left out, as they all follow the same pattern (see
+[Extending the setup](05-extending-the-setup/01-add-an-application-without-authentication/index.md){data-preview}).
+
+![Architecture of the setup](images/setup-architecture.svg){loading=lazy}
+
+!!! note "Simplified networks"
+
+    For readability, the diagram shows a single `traefik_network`, but each
+    application actually has its own network shared with Traefik.
+
+### Deployment
+
+The services are deployed from the Git repository (see
+[Configuration management](04-services/01-configuration-management/index.md){data-preview}):
+
+![Deployment workflow of the setup](images/setup-deployment.svg){loading=lazy}
 
 !!! warning "Inspiration, not instructions"
 
