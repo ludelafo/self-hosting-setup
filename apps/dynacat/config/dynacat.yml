@@ -1,3 +1,8 @@
+server:
+  # Disable the web editor: the configuration is managed in the repository (and
+  # mounted read-only)
+  allow-editing: false
+
 branding:
   custom-footer: |
     <p>Powered by <a href="https://github.com/Panonim/dynacat">Dynacat</a>.</p>

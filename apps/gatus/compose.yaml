@@ -7,6 +7,14 @@ services:
     container_name: ${GATUS_CONTAINER_NAME}
     image: ghcr.io/twin/gatus:v5.38.0
     restart: unless-stopped
+    user: ${GATUS_UID}:${GATUS_GID}
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    pids_limit: 256
     env_file:
       - gatus.secrets.env
     environment:

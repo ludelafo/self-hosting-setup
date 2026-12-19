@@ -17,6 +17,14 @@ services:
     container_name: ${BESZEL_CONTAINER_NAME}
     image: henrygd/beszel:0.21
     restart: unless-stopped
+    user: ${BESZEL_UID}:${BESZEL_GID}
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    pids_limit: 256
     env_file:
       - beszel.env
       - beszel.secrets.env

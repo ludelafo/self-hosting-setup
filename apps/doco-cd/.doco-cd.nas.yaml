@@ -41,6 +41,8 @@ environment:
   # Hub
   BESZEL_CONTAINER_NAME: beszel
   BESZEL_DATA_PATH: /srv/apps/beszel/beszel_data
+  BESZEL_UID: "2004"
+  BESZEL_GID: "2004"
   # Agent
   BESZEL_AGENT_CONTAINER_NAME: beszel-agent
   BESZEL_AGENT_DATA_PATH: /srv/apps/beszel/beszel_agent_data
@@ -61,6 +63,8 @@ working_dir: apps/dynacat
 environment:
   DYNACAT_FQDN: m3w.ch
   DYNACAT_CONTAINER_NAME: dynacat
+  DYNACAT_UID: "2003"
+  DYNACAT_GID: "2003"
   # Docker socket proxy
   DYNACAT_SOCKET_PROXY_CONTAINER_NAME: dynacat-socket-proxy
   DYNACAT_DOCKER_GID: "973"
@@ -72,6 +76,8 @@ working_dir: apps/gatus
 environment:
   GATUS_FQDN: gatus.m3w.ch
   GATUS_CONTAINER_NAME: gatus
+  GATUS_UID: "2002"
+  GATUS_GID: "2002"
   GATUS_DATA_PATH: /srv/apps/gatus/data
 
 
@@ -90,6 +96,8 @@ working_dir: apps/navidrome
 environment:
   NAVIDROME_FQDN: navidrome.m3w.ch
   NAVIDROME_CONTAINER_NAME: navidrome
+  NAVIDROME_UID: "2005"
+  NAVIDROME_GID: "2005"
   NAVIDROME_CONFIG_PATH: /srv/apps/navidrome/config
   NAVIDROME_MEDIA_PATH: /srv/storage/public/media/listening
 

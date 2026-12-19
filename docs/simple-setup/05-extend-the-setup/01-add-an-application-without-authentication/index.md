@@ -19,7 +19,7 @@ or
 Each application has its own directory in
 [`apps`](https://github.com/ludelafo/self-hosting-setup/tree/main/apps):
 
-``` text
+```text
 apps/plantuml/
 ├── README.md       # How to configure the application
 └── compose.yaml    # The Compose file
@@ -30,7 +30,7 @@ the Compose file, in `<application>.env` and `<application>.secrets.env` files.
 The secrets file is encrypted before it is committed (see
 [Encrypt the secrets](../../04-services/01-configuration-management/index.md#encrypt-the-secrets)):
 
-``` bash
+```bash
 sops encrypt --in-place apps/<application>/<application>.secrets.env
 ```
 
@@ -46,8 +46,13 @@ server by [Doco-CD](../../04-services/01-configuration-management/index.md):
   to its own network, shared with the reverse proxy only
   (`traefik_<application>_network`, see
   [Create its network](#create-its-network)).
+- The container only has the permissions the application needs: read-only file
+  system, no Linux capabilities, no privilege escalation, limited memory and
+  processes, and a user of its own when the application can run without `root`
+  (see
+  [Harden the containers](../../03-software/05-containerization/index.md#harden-the-containers)).
 
-``` yaml
+```yaml
 networks:
   traefik_plantuml_network:
     external: true
@@ -57,6 +62,16 @@ services:
     container_name: ${PLANTUML_CONTAINER_NAME}
     image: plantuml/plantuml-server:v1.2026.10
     restart: unless-stopped
+    # PlantUML already runs as its own user (`jetty`) in its image
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    pids_limit: 256
     networks:
       - traefik_plantuml_network
     expose:
@@ -74,7 +89,7 @@ The network is created by Traefik: add it to
 [`apps/traefik/compose.yaml`](https://github.com/ludelafo/self-hosting-setup/blob/main/apps/traefik/compose.yaml),
 in the `networks` section and in the networks of the `traefik` service:
 
-``` yaml
+```yaml
 networks:
   traefik_plantuml_network:
     name: traefik_plantuml_network
@@ -96,7 +111,7 @@ The [reverse proxy](../../04-services/03-reverse-proxy/index.md) (Traefik)
 routes the requests to the application from its domain name, with HTTPS. It is
 configured with the labels of the container:
 
-``` yaml
+```yaml
 labels:
   ## Traefik
   - traefik.enable=true
@@ -118,7 +133,7 @@ subdomains already resolve to the server.
 The dashboard of the setup (Dynacat, at <https://m3w.ch>) lists the applications
 from the labels of their container:
 
-``` yaml
+```yaml
 ## Dynacat
 - dynacat.name=PlantUML
 # https://github.com/Panonim/dynacat/blob/main/docs/docs/configuration.md#icons
@@ -134,7 +149,7 @@ from the labels of their container:
 up and sends an alert when it is not. Add an endpoint to
 [`apps/gatus/config/internal.yaml`](https://github.com/ludelafo/self-hosting-setup/blob/main/apps/gatus/config/internal.yaml):
 
-``` yaml
+```yaml
 - name: PlantUML
   url: https://plantuml.m3w.ch
   <<: *internal-defaults
@@ -163,7 +178,7 @@ Finally, add the application to the deployment configuration file of the server,
 [Deployment configuration files](../../04-services/01-configuration-management/index.md#deployment-configuration-files)),
 with the values of the variables of its Compose file:
 
-``` yaml
+```yaml
 ---
 # PlantUML
 name: plantuml

@@ -76,3 +76,45 @@ sudo systemctl restart docker
 ```
 
 To check, `docker info --format '{{.LoggingDriver}}'` displays `journald`.
+
+## Harden the containers
+
+By default, a container runs as `root`, with a writable file system and a set of
+Linux capabilities that it rarely needs. The Compose file of each application
+removes what it does not need, so a compromised application can do as little as
+possible:
+
+```yaml
+services:
+  gatus:
+    # A user of its own, without account on the server (see Users and groups)
+    user: ${GATUS_UID}:${GATUS_GID}
+    # The file system of the container is read-only: the application only
+    # writes in its volumes, and in `tmpfs` directories (in memory) if needed
+    read_only: true
+    # No Linux capability: add back only the ones the application needs
+    cap_drop:
+      - ALL
+    # The processes cannot gain more privileges (e.g. with `setuid` programs)
+    security_opt:
+      - no-new-privileges:true
+    # Limit the memory and the number of processes, so an application cannot
+    # exhaust the resources of the server
+    mem_limit: 256m
+    pids_limit: 256
+```
+
+Not every application supports all of them: an application that needs `root`
+(e.g. to manage the network) keeps it, with only the capabilities it needs. The
+users of the applications are listed in
+[Users and groups](../06-users-and-groups/index.md#users-of-the-applications).
+
+When an application does not start after a change, its logs
+(`docker logs <container>`) tell what is missing:
+
+- `Permission denied`: the data directory does not belong to the user of the
+  application (see
+  [Users of the applications](../06-users-and-groups/index.md#users-of-the-applications)).
+- `Read-only file system`: the application writes outside its volumes. Add the
+  directory as a `tmpfs` (e.g. `tmpfs: [/tmp]`).
+- `Operation not permitted`: a capability is missing. Add it with `cap_add`.

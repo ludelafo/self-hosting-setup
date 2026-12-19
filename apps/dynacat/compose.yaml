@@ -47,6 +47,17 @@ services:
     container_name: ${DYNACAT_CONTAINER_NAME}
     image: panonim/dynacat:3.0.4
     restart: unless-stopped
+    user: ${DYNACAT_UID}:${DYNACAT_GID}
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.cache
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    pids_limit: 256
     env_file:
       - dynacat.env
     depends_on:
