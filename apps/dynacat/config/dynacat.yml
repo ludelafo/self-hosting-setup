@@ -34,14 +34,17 @@ pages:
                     same-tab: true
 
           - type: docker-containers
+            sock-path: tcp://dynacat-socket-proxy:2375
             title: Media
             category: media
 
           - type: docker-containers
+            sock-path: tcp://dynacat-socket-proxy:2375
             title: Games
             category: games
 
           - type: docker-containers
+            sock-path: tcp://dynacat-socket-proxy:2375
             title: Infrastructure
             category: infrastructure
 

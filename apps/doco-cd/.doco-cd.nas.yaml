@@ -50,6 +50,9 @@ environment:
   BESZEL_SDA_DEVICE: /dev/disk/by-id/ata-WDC_WD2003FYYS-18W0B0_WD-WCAY00334366
   BESZEL_SDB_PATH: /srv/storage
   BESZEL_SDB_DEVICE: /dev/disk/by-id/ata-WDC_WUH721818ALE6L4_3FGALXET
+  # Docker socket proxy
+  BESZEL_SOCKET_PROXY_CONTAINER_NAME: beszel-socket-proxy
+  BESZEL_DOCKER_GID: "973"
 
 ---
 # Dynacat
@@ -58,6 +61,9 @@ working_dir: apps/dynacat
 environment:
   DYNACAT_FQDN: m3w.ch
   DYNACAT_CONTAINER_NAME: dynacat
+  # Docker socket proxy
+  DYNACAT_SOCKET_PROXY_CONTAINER_NAME: dynacat-socket-proxy
+  DYNACAT_DOCKER_GID: "973"
 
 ---
 # Gatus
@@ -182,6 +188,9 @@ working_dir: apps/traefik
 environment:
   TRAEFIK_FQDN: traefik.m3w.ch
   TRAEFIK_CONTAINER_NAME: traefik
+  # Docker socket proxy
+  TRAEFIK_SOCKET_PROXY_CONTAINER_NAME: traefik-socket-proxy
+  TRAEFIK_DOCKER_GID: "973"
   TRAEFIK_DATA_PATH: /srv/apps/traefik/data
   TRAEFIK_DOMAIN: m3w.ch
   TRAEFIK_ACME_EMAIL: notifications@m3w.ch

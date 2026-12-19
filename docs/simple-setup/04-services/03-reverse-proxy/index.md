@@ -54,8 +54,10 @@ and where the rest of the configuration is read:
 
 ```yaml
 providers:
-  # The applications, from the labels of their container
+  # The applications, from the labels of their container, read through the
+  # Docker socket proxy (see below)
   docker:
+    endpoint: tcp://traefik-socket-proxy:2375
     exposedByDefault: false
     network: traefik_network
   # The rest of the configuration
@@ -120,6 +122,38 @@ applications:
     restarts Traefik for a few seconds. The certificates are kept in
     `acme.json`.
 
+## Access Docker through a socket proxy
+
+Traefik reads the labels of the containers from the Docker API. The Docker
+socket gives full control over the NAS, even when it is mounted read-only (`:ro`
+only protects the file, not the API behind it), and Traefik is the only
+application reachable from the outside.
+
+Traefik therefore does not mount the Docker socket: it reaches the Docker API
+through [socket-proxy](https://github.com/wollomatic/socket-proxy), a small
+proxy in the same Compose file that only allows the calls Traefik needs (list
+and inspect the containers, follow the events). Everything else (create a
+container, run a command in a container, read its files, etc.) is refused.
+
+The proxy:
+
+- Is only on a private network shared with Traefik
+  (`traefik_socket_proxy_network`, `internal: true`), and only accepts
+  connections from the `traefik` service (`-allowfrom=traefik`).
+- Runs as an unprivileged user, member of the `docker` group of the NAS (GID
+  `973`, `TRAEFIK_DOCKER_GID`) to read the socket, with a read-only file system
+  and no capabilities.
+
+Dynacat and the Beszel agent use the same proxy, each with its own instance and
+allowlist (see [Monitoring](../06-monitoring/index.md)). Doco-CD keeps the
+Docker socket: it creates and deletes containers, so a proxy would not limit it.
+
+!!! tip
+
+    A refused call is logged by the proxy (`docker logs traefik-socket-proxy`)
+    with its method and path. Add it to the `-allow...` rules if Traefik needs
+    it.
+
 ## Deploy Traefik
 
 The Compose file of Traefik creates the `traefik_network` network, which the
@@ -130,8 +164,30 @@ other applications.
 networks:
   traefik_network:
     name: traefik_network
+  traefik_socket_proxy_network:
+    internal: true
 
 services:
+  traefik-socket-proxy:
+    container_name: ${TRAEFIK_SOCKET_PROXY_CONTAINER_NAME}
+    image: wollomatic/socket-proxy:1.14.0
+    restart: unless-stopped
+    user: 65534:${TRAEFIK_DOCKER_GID}
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    command:
+      - -listenip=0.0.0.0
+      - -allowfrom=traefik
+      - -allowHEAD=/_ping
+      - '-allowGET=(/v1\.[0-9]+)?/(_ping|version|events|containers/json|containers/[a-zA-Z0-9_.-]+/json)'
+    networks:
+      - traefik_socket_proxy_network
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
   traefik:
     container_name: ${TRAEFIK_CONTAINER_NAME}
     image: traefik:v3.8
@@ -146,13 +202,15 @@ services:
     dns:
       - 192.168.1.2
       - 9.9.9.9
+    depends_on:
+      - traefik-socket-proxy
     networks:
       - traefik_network
+      - traefik_socket_proxy_network
     ports:
       - 80:80
       - 443:443
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - ${TRAEFIK_DATA_PATH}:/var/lib/traefik
     configs:
       - source: traefik_static
@@ -177,6 +235,8 @@ working_dir: apps/traefik
 environment:
   TRAEFIK_FQDN: traefik.m3w.ch
   TRAEFIK_CONTAINER_NAME: traefik
+  TRAEFIK_SOCKET_PROXY_CONTAINER_NAME: traefik-socket-proxy
+  TRAEFIK_DOCKER_GID: "973"
   TRAEFIK_DATA_PATH: /srv/apps/traefik/data
   TRAEFIK_DOMAIN: m3w.ch
   TRAEFIK_ACME_EMAIL: notifications@m3w.ch

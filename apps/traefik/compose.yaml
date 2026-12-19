@@ -23,6 +23,8 @@ configs:
 
       providers:
         docker:
+          # The Docker API is reached through the socket proxy of this stack
+          endpoint: tcp://traefik-socket-proxy:2375
           exposedByDefault: false
           network: traefik_network
         file:
@@ -148,8 +150,48 @@ configs:
 networks:
   traefik_network:
     name: traefik_network
+  # Private network between Traefik and its Docker socket proxy only (no access
+  # to the outside)
+  traefik_socket_proxy_network:
+    internal: true
 
 services:
+  # Read-only access to the Docker API for the Docker provider of Traefik,
+  # instead of mounting the Docker socket in Traefik (exposed to the internet)
+  # https://github.com/wollomatic/socket-proxy
+  traefik-socket-proxy:
+    container_name: ${TRAEFIK_SOCKET_PROXY_CONTAINER_NAME}
+    image: wollomatic/socket-proxy:1.14.0
+    restart: unless-stopped
+    # Unprivileged user, member of the `docker` group of the host to read the
+    # Docker socket
+    user: 65534:${TRAEFIK_DOCKER_GID}
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 64M
+    command:
+      - -listenip=0.0.0.0
+      # Only the `traefik` service can connect
+      - -allowfrom=traefik
+      # The API calls of the Docker provider. `^` and `$` are added by the proxy.
+      - -allowHEAD=/_ping
+      - '-allowGET=(/v1\.[0-9]+)?/(_ping|version|events|containers/json|containers/[a-zA-Z0-9_.-]+/json)'
+      - -allowhealthcheck
+      # Restart the proxy if the Docker socket breaks (e.g. Docker update)
+      - -watchdoginterval=3600
+      - -stoponwatchdog
+    networks:
+      - traefik_socket_proxy_network
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    healthcheck:
+      test: ["CMD", "/healthcheck"]
+      start_period: 5s
+      interval: 120s
+
   traefik:
     container_name: ${TRAEFIK_CONTAINER_NAME}
     image: traefik:v3.8
@@ -164,14 +206,16 @@ services:
     dns:
       - 192.168.1.2
       - 9.9.9.9
+    depends_on:
+      - traefik-socket-proxy
     networks:
       - traefik_network
+      - traefik_socket_proxy_network
     ports:
       - 80:80
       - 443:443
       - 25565:25565
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - ${TRAEFIK_DATA_PATH}:/var/lib/traefik
     configs:
       - source: traefik_static
