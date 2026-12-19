@@ -64,6 +64,17 @@ configs:
 
       ping: {}
 
+      # The connections from Traefik to the applications: the same restrictions
+      # as the connections of the clients (`tls.options.default` below), in case
+      # an application is reached with HTTPS
+      serversTransport:
+        minVersion: VersionTLS13
+        curvePreferences:
+          - X25519MLKEM768
+          - SecP256r1MLKEM768
+          - SecP384r1MLKEM1024
+          - MLKEM1024
+
       providers:
         docker:
           # The Docker API is reached through the socket proxy of this stack
@@ -190,6 +201,12 @@ configs:
             # Only allow TLS 1.3. Its cipher suites are not configurable and are all
             # secure.
             minVersion: VersionTLS13
+            # Only allow post-quantum key exchanges.
+            curvePreferences:
+              - X25519MLKEM768
+              - SecP256r1MLKEM768
+              - SecP384r1MLKEM1024
+              - MLKEM1024
 
 services:
   traefik-socket-proxy:

@@ -105,9 +105,9 @@ services:
 ```
 
 Not every application supports all of them: an application that needs `root`
-(AdGuard Home, Samba, WireGuard Easy, the Beszel agent and resticprofile) keeps
-it, with only the capabilities it needs. The users of the applications are
-listed in
+(AdGuard Home, Samba, WireGuard Easy, the Beszel agent, resticprofile and
+Doco-CD) keeps it, with only the capabilities it needs. The users of the
+applications are listed in
 [Users and groups](../06-users-and-groups/index.md#users-of-the-applications).
 Traefik has no read-only file system, as Docker Compose cannot write the
 configuration files defined in a Compose file (`configs` with `content`) in a

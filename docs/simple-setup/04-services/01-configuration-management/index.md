@@ -103,6 +103,14 @@ age-keygen -o <path to the private key>
 age-keygen -y <path to the private key>
 ```
 
+On a server, the private key must belong to `root`: Doco-CD runs as `root`, but
+without the capability to read the files of the other users.
+
+``` bash
+sudo chown root:root <path to the private key>
+sudo chmod 600 <path to the private key>
+```
+
 The **public** keys (`age1...`) of every server and computer are listed in the
 [`.sops.yaml`](https://github.com/ludelafo/self-hosting-setup/blob/main/apps/doco-cd/.sops.yaml)
 file, in the `apps/doco-cd` directory.
