@@ -4,13 +4,14 @@ networks:
 
 volumes:
   # Shares the Unix socket of the Docker socket proxy with the agent. Kept in
-  # memory, and only accessible by the user of the proxy (and root).
+  # memory, and only accessible by the user of the proxy and the `root` group
+  # (the agent).
   beszel_socket_proxy:
     driver: local
     driver_opts:
       type: tmpfs
       device: tmpfs
-      o: size=1k,uid=65534,gid=0,mode=0700,noexec
+      o: size=1k,uid=65534,gid=0,mode=0750,noexec
 
 services:
   beszel:
@@ -69,9 +70,13 @@ services:
     container_name: ${BESZEL_SOCKET_PROXY_CONTAINER_NAME}
     image: wollomatic/socket-proxy:1.14.0
     restart: unless-stopped
-    # Unprivileged user, member of the `docker` group of the host to read the
-    # Docker socket
-    user: 65534:${BESZEL_DOCKER_GID}
+    # Unprivileged user, with the `root` group as main group, which owns the
+    # Unix socket: the agent runs as root without the capabilities to bypass the
+    # file permissions
+    user: 65534:0
+    group_add:
+      # The `docker` group of the host, to read the Docker socket
+      - ${BESZEL_DOCKER_GID}
     read_only: true
     cap_drop:
       - ALL
@@ -81,6 +86,7 @@ services:
     network_mode: none
     command:
       - -proxysocketendpoint=/run/socket-proxy/docker.sock
+      - -proxysocketendpointfilemode=0660
       # The API calls of the agent (containers statistics, details and logs,
       # images digests to check for updates). `^` and `$` are added by the
       # proxy.
@@ -96,11 +102,20 @@ services:
     container_name: ${BESZEL_AGENT_CONTAINER_NAME}
     image: henrygd/beszel-agent:0.21-alpine
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
     cap_add:
       # Read the S.M.A.R.T. data of the disks
       - SYS_RAWIO
       # Read the S.M.A.R.T. data of the NVMe SSD
       - SYS_ADMIN
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    pids_limit: 256
     devices:
       # Disks to read the S.M.A.R.T. data from
       - ${BESZEL_NVME0_DEVICE}:/dev/nvme0

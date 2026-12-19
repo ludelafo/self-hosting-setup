@@ -23,9 +23,21 @@ services:
       - 51820:51820/udp
     expose:
       - 51821
+    read_only: true
+    tmpfs:
+      - /tmp
+      # Lock file of iptables
+      - /run
+    cap_drop:
+      - ALL
     cap_add:
       - NET_ADMIN
-      - SYS_MODULE
+      # The legacy iptables of the image
+      - NET_RAW
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    pids_limit: 256
     sysctls:
       - net.ipv4.ip_forward=1
       - net.ipv4.conf.all.src_valid_mark=1
@@ -33,7 +45,6 @@ services:
       - net.ipv6.conf.all.forwarding=1
       - net.ipv6.conf.default.forwarding=1
     volumes:
-      - /lib/modules:/lib/modules:ro
       - ${WG_EASY_CONFIG_PATH}:/etc/wireguard
     labels:
       ## Traefik

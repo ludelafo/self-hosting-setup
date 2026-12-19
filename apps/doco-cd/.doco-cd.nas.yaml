@@ -143,6 +143,7 @@ environment:
   RESTICPROFILE_CONTAINER_NAME: resticprofile-ludelafo
   RESTICPROFILE_STORAGE_PATH: /srv/storage/private/ludelafo
   RESTICPROFILE_BACKUPS_PATH: /srv/backups/ludelafo
+  RESTICPROFILE_CACHE_PATH: /srv/apps/resticprofile-ludelafo/cache
 
 
 # ---
@@ -154,6 +155,7 @@ environment:
 #   RESTICPROFILE_CONTAINER_NAME: resticprofile-heaspery
 #   RESTICPROFILE_STORAGE_PATH: /srv/storage/private/heaspery
 #   RESTICPROFILE_BACKUPS_PATH: /srv/backups/heaspery
+#   RESTICPROFILE_CACHE_PATH: /srv/apps/resticprofile-heaspery/cache
 
 ---
 # Samba

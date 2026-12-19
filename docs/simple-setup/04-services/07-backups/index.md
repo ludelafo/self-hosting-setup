@@ -79,7 +79,12 @@ backup fails, or when no backup is reported for 24 hours (see
 ## Deploy resticprofile
 
 The same Compose file is deployed once per user. The private directory of the
-user is mounted read-only, and the schedule is run by `crond` in the container:
+user is mounted read-only, and the schedule is run by `crond` in the container.
+It runs as `root`, with only the capabilities it needs: read all the files of
+the user, whatever their permissions (`DAC_READ_SEARCH`), and start the backups
+from `crond` (`SETGID`, `SETUID`). The cache of restic is kept on disk
+(`RESTICPROFILE_CACHE_PATH`), for the repositories that are not local (e.g. a
+future remote copy), which would be downloaded again at every run otherwise:
 
 ```yaml
 services:
@@ -89,14 +94,31 @@ services:
     entrypoint: "/bin/ash"
     command:
       - "-c"
-      - "resticprofile schedule --all && crond -f"
+      - "touch /etc/crontabs/root && resticprofile schedule --all && crond -f"
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /etc/crontabs
+    cap_drop:
+      - ALL
+    cap_add:
+      - DAC_READ_SEARCH
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 2g
+    pids_limit: 256
     env_file:
       - resticprofile.${RESTICPROFILE_USER}.secrets.env
+    environment:
+      - RESTIC_CACHE_DIR=/data/cache
     volumes:
       - ./config/${RESTICPROFILE_USER}:/etc/resticprofile:ro
       - ${RESTICPROFILE_STORAGE_PATH}:/data/storage:ro
       - ${RESTICPROFILE_BACKUPS_PATH}:/data/backups
+      - ${RESTICPROFILE_CACHE_PATH}:/data/cache
 ```
 
 ```yaml
@@ -109,6 +131,7 @@ environment:
   RESTICPROFILE_CONTAINER_NAME: resticprofile-ludelafo
   RESTICPROFILE_STORAGE_PATH: /srv/storage/private/ludelafo
   RESTICPROFILE_BACKUPS_PATH: /srv/backups/ludelafo
+  RESTICPROFILE_CACHE_PATH: /srv/apps/resticprofile-ludelafo/cache
 ```
 
 ## Run and check the backups

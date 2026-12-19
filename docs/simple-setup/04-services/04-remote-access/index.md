@@ -22,11 +22,11 @@ forwarded by the router to the NAS (see
 
 ## Deploy WireGuard Easy
 
-WireGuard Easy needs to manage the network interfaces of the container
-(`NET_ADMIN`, `SYS_MODULE`) and to forward the traffic of the clients
-(`ip_forward`). It joins two networks: its own, used as the default route of the
-clients, and a network shared with the reverse proxy only, for its web
-interface.
+WireGuard Easy needs to manage the network interfaces and the firewall rules of
+the container (`NET_ADMIN`, and `NET_RAW` for the legacy `iptables` of the
+image) and to forward the traffic of the clients (`ip_forward`). It joins two
+networks: its own, used as the default route of the clients, and a network
+shared with the reverse proxy only, for its web interface.
 
 ```yaml
 networks:
@@ -56,9 +56,19 @@ services:
       - 51820:51820/udp
     expose:
       - 51821
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run
+    cap_drop:
+      - ALL
     cap_add:
       - NET_ADMIN
-      - SYS_MODULE
+      - NET_RAW
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    pids_limit: 256
     sysctls:
       - net.ipv4.ip_forward=1
       - net.ipv4.conf.all.src_valid_mark=1
@@ -66,8 +76,18 @@ services:
       - net.ipv6.conf.all.forwarding=1
       - net.ipv6.conf.default.forwarding=1
     volumes:
-      - /lib/modules:/lib/modules:ro
       - ${WG_EASY_CONFIG_PATH}:/etc/wireguard
+```
+
+The container cannot load the kernel modules of the NAS (no `SYS_MODULE`): the
+NAS loads the `wireguard` module on boot instead.
+
+```bash
+# Load the module on boot
+echo wireguard | sudo tee /etc/modules-load.d/wireguard.conf
+
+# Load the module now
+sudo modprobe wireguard
 ```
 
 ```yaml

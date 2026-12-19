@@ -136,11 +136,20 @@ beszel-agent:
   container_name: ${BESZEL_AGENT_CONTAINER_NAME}
   image: henrygd/beszel-agent:0.21-alpine
   restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop:
+    - ALL
   cap_add:
     # Read the S.M.A.R.T. data of the disks
     - SYS_RAWIO
     # Read the S.M.A.R.T. data of the NVMe SSD
     - SYS_ADMIN
+  security_opt:
+    - no-new-privileges:true
+  mem_limit: 128m
+  pids_limit: 256
   devices:
     # Disks to read the S.M.A.R.T. data from
     - ${BESZEL_NVME0_DEVICE}:/dev/nvme0
@@ -172,14 +181,18 @@ Unlike Traefik and Dynacat, the agent uses the network of the NAS, so it cannot
 share a private network with the proxy, and a TCP port would be reachable by any
 process or container of the NAS. The proxy has no network (`network_mode: none`)
 and exposes a Unix socket instead, in a small in-memory volume shared with the
-agent only:
+agent only. The agent runs as `root`, but without the capabilities to bypass the
+file permissions: the socket belongs to the `root` group, which is the main
+group of the proxy.
 
 ```yaml
 beszel-socket-proxy:
   container_name: ${BESZEL_SOCKET_PROXY_CONTAINER_NAME}
   image: wollomatic/socket-proxy:1.14.0
   restart: unless-stopped
-  user: 65534:${BESZEL_DOCKER_GID}
+  user: 65534:0
+  group_add:
+    - ${BESZEL_DOCKER_GID}
   read_only: true
   cap_drop:
     - ALL
@@ -188,6 +201,7 @@ beszel-socket-proxy:
   network_mode: none
   command:
     - -proxysocketendpoint=/run/socket-proxy/docker.sock
+    - -proxysocketendpointfilemode=0660
     - '-allowGET=(/v1\.[0-9]+)?/(version|containers/json|containers/[a-zA-Z0-9_.-]+/(json|stats|logs)|images/.+/json)'
   volumes:
     - /var/run/docker.sock:/var/run/docker.sock:ro

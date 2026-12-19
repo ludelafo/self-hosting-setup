@@ -27,12 +27,28 @@ AdGuard Home uses the network of the NAS directly (`network_mode: host`): the
 DHCP server must receive the broadcasts of the devices, and the DNS server must
 answer on port `53` of the NAS.
 
+It runs as `root`, as it cannot listen on port `53` otherwise on the network of
+the NAS, but with only the capabilities it needs: listen on the ports below
+`1024` (`NET_BIND_SERVICE`) and receive the DHCP requests (`NET_RAW`).
+
 ```yaml
 services:
   adguard-home:
     container_name: ${ADGUARD_HOME_CONTAINER_NAME}
-    image: adguard/adguardhome:v1.0.1
+    image: adguard/adguardhome:v1.0.2
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+      - NET_RAW
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    pids_limit: 256
     network_mode: host
     volumes:
       - ${ADGUARD_HOME_CONFIG_PATH}:/opt/adguardhome/conf
