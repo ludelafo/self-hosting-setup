@@ -1,5 +1,5 @@
 networks:
-  traefik_network:
+  traefik_frankenphp_network:
     external: true
 
 services:
@@ -12,7 +12,7 @@ services:
       - SERVER_NAME=:80
       - CADDY_SERVER_EXTRA_DIRECTIVES=${CADDY_SERVER_EXTRA_DIRECTIVES}
     networks:
-      - traefik_network
+      - traefik_frankenphp_network
     expose:
       - 80
     volumes:
@@ -20,6 +20,8 @@ services:
     labels:
       ## Traefik
       - traefik.enable=true
+      # Docker network
+      - traefik.docker.network=traefik_frankenphp_network
       # Router
       - traefik.http.routers.${FRANKENPHP_CONTAINER_NAME}.entryPoints=websecure
       - traefik.http.routers.${FRANKENPHP_CONTAINER_NAME}.rule=Host(`${FRANKENPHP_FQDN}`)

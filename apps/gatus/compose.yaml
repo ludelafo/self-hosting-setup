@@ -1,5 +1,5 @@
 networks:
-  traefik_network:
+  traefik_gatus_network:
     external: true
 
 services:
@@ -12,7 +12,7 @@ services:
     environment:
       - GATUS_CONFIG_PATH=/config
     networks:
-      - traefik_network
+      - traefik_gatus_network
     expose:
       - 8080
     volumes:
@@ -21,6 +21,8 @@ services:
     labels:
       ## Traefik
       - traefik.enable=true
+      # Docker network
+      - traefik.docker.network=traefik_gatus_network
       # Router
       - traefik.http.routers.${GATUS_CONTAINER_NAME}.entryPoints=websecure
       - traefik.http.routers.${GATUS_CONTAINER_NAME}.rule=Host(`${GATUS_FQDN}`)

@@ -236,13 +236,19 @@ nothing to revert. However, the branch stays deployed until `main` moves on:
 - Doco-CD never deploys a commit that is an ancestor of the deployed one. If the
   branch was created from the latest `main`, the polls of `main` are skipped
   while the branch is deployed.
-- Merging the branch (or pushing any other commit to `main`) deploys `main`
+- Merging the branch (or any other pull request into `main`) deploys `main`
   again at the next poll.
-- To go back to `main` without merging, push an empty commit to `main`:
+- To go back to `main` without merging, merge a pull request into `main`, even
+  one with an empty commit (`main` is protected: it cannot be pushed to
+  directly), then merge the pull request on GitHub. If GitHub refuses to merge
+  it because it has no changes, change any file in it instead (for example a
+  comment):
 
 ``` bash
+git switch --create redeploy-main origin/main
 git commit --allow-empty -m "Redeploy main"
-git push
+git push --set-upstream origin redeploy-main
+gh pr create --fill
 ```
 
 - If the branch is behind `main`, deploying it temporarily removes the newer
@@ -250,6 +256,9 @@ git push
   test it for longer.
 - If the branch changes Doco-CD itself, Doco-CD updates itself from the branch
   too.
+
+More commands to follow and trigger the deployments are listed in the
+[Doco-CD cheat sheet](../../../miscellaneous/04-doco-cd-cheat-sheet/index.md).
 
 ??? info "Resources"
 

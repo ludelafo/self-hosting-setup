@@ -25,13 +25,16 @@ forwarded by the router to the NAS (see
 WireGuard Easy needs to manage the network interfaces of the container
 (`NET_ADMIN`, `SYS_MODULE`) and to forward the traffic of the clients
 (`ip_forward`). It joins two networks: its own, used as the default route of the
-clients, and the network of the reverse proxy, for its web interface.
+clients, and a network shared with the reverse proxy only, for its web
+interface.
 
 ```yaml
 networks:
   wg_easy_network:
     name: wg_easy_network
-  traefik_network:
+  # Network shared with Traefik only, for the web interface (no access to the
+  # outside), created by Traefik
+  traefik_wg-easy_network:
     external: true
 
 services:
@@ -46,7 +49,7 @@ services:
       wg_easy_network:
         interface_name: eth0
         gw_priority: 1
-      traefik_network:
+      traefik_wg-easy_network:
         interface_name: eth1
         gw_priority: 0
     ports:

@@ -1,5 +1,5 @@
 networks:
-  traefik_network:
+  traefik_qbittorrent_network:
     external: true
 
 services:
@@ -12,7 +12,7 @@ services:
     environment:
       - QBT_LEGAL_NOTICE=confirm
     networks:
-      - traefik_network
+      - traefik_qbittorrent_network
     expose:
       - 8080
     ports:
@@ -35,6 +35,8 @@ services:
     labels:
       ## Traefik
       - traefik.enable=true
+      # Docker network
+      - traefik.docker.network=traefik_qbittorrent_network
       # Router
       - traefik.http.routers.${QBITTORRENT_CONTAINER_NAME}.entryPoints=websecure
       - traefik.http.routers.${QBITTORRENT_CONTAINER_NAME}.rule=Host(`${QBITTORRENT_FQDN}`)

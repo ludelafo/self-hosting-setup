@@ -1,7 +1,7 @@
 networks:
   wg_easy_network:
     name: wg_easy_network
-  traefik_network:
+  traefik_wg-easy_network:
     external: true
 
 services:
@@ -16,7 +16,7 @@ services:
       wg_easy_network:
         interface_name: eth0
         gw_priority: 1
-      traefik_network:
+      traefik_wg-easy_network:
         interface_name: eth1
         gw_priority: 0
     ports:
@@ -38,6 +38,8 @@ services:
     labels:
       ## Traefik
       - traefik.enable=true
+      # Docker network
+      - traefik.docker.network=traefik_wg-easy_network
       # Router
       - traefik.http.routers.${WG_EASY_CONTAINER_NAME}.entrypoints=websecure
       - traefik.http.routers.${WG_EASY_CONTAINER_NAME}.rule=Host(`${WG_EASY_FQDN}`)

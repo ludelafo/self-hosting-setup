@@ -126,8 +126,8 @@ applications:
 
 Traefik reads the labels of the containers from the Docker API. The Docker
 socket gives full control over the NAS, even when it is mounted read-only (`:ro`
-only protects the file, not the API behind it), and Traefik is the only
-application reachable from the outside.
+only protects the file, not the API behind it), and Traefik receives the
+requests of every client of the network and the VPN.
 
 Traefik therefore does not mount the Docker socket: it reaches the Docker API
 through [socket-proxy](https://github.com/wollomatic/socket-proxy), a small
@@ -154,17 +154,49 @@ Docker socket: it creates and deletes containers, so a proxy would not limit it.
     with its method and path. Add it to the `-allow...` rules if Traefik needs
     it.
 
+## Separate the applications
+
+Each application has its own network, shared with Traefik only
+(`traefik_<application>_network`): the applications cannot reach each other,
+only Traefik can reach them. This matters because some applications rely on the
+authentication of Traefik and have none of their own (qBittorrent, Syncthing,
+see
+[Add an application without OpenID Connect](../../05-extend-the-setup/03-add-an-application-without-openid-connect/index.md)):
+on a network shared by all the applications, any of them could reach them
+without logging in.
+
+The networks are created by Traefik, which joins all of them. Each application
+joins its network as `external`, and tells Traefik which network to use to reach
+it with the `traefik.docker.network` label (see
+[Add an application](../../05-extend-the-setup/01-add-an-application-without-authentication/index.md#create-the-application)).
+
+The network of an application that does not need the outside (PlantUML,
+FrankenPHP, the web interface of WireGuard Easy) is `internal: true`: the
+application can answer Traefik, but cannot reach the internet. The others keep
+the access to the outside (to download artwork, check for updates, send
+notifications, reach Pocket ID by its domain name, etc.).
+
+Traefik itself reaches the outside (Let's Encrypt, its plugins, Pocket ID)
+through its own network, `traefik_network`, which is its default gateway.
+
 ## Deploy Traefik
 
-The Compose file of Traefik creates the `traefik_network` network, which the
-applications join to be reached. Traefik must therefore be deployed before the
-other applications.
+The Compose file of Traefik creates the networks of the applications, which they
+join to be reached. Traefik must therefore be deployed before the other
+applications.
 
 ```yaml
 networks:
+  # The access of Traefik to the outside
   traefik_network:
     name: traefik_network
   traefik_socket_proxy_network:
+    internal: true
+  # One network per application (the others are declared the same way)
+  traefik_navidrome_network:
+    name: traefik_navidrome_network
+  traefik_plantuml_network:
+    name: traefik_plantuml_network
     internal: true
 
 services:
@@ -205,8 +237,13 @@ services:
     depends_on:
       - traefik-socket-proxy
     networks:
-      - traefik_network
-      - traefik_socket_proxy_network
+      # Default gateway (access to the outside)
+      traefik_network:
+        gw_priority: 1
+      traefik_socket_proxy_network:
+      traefik_navidrome_network:
+      traefik_plantuml_network:
+      # ... one per application
     ports:
       - 80:80
       - 443:443

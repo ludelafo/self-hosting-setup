@@ -276,6 +276,7 @@ services:
     labels:
       ## Traefik
       - traefik.enable=true
+      # Docker network
       # Router
       - traefik.http.routers.${TRAEFIK_CONTAINER_NAME}.entryPoints=websecure
       - traefik.http.routers.${TRAEFIK_CONTAINER_NAME}.rule=Host(`${TRAEFIK_FQDN}`)

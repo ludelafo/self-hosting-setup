@@ -1,5 +1,5 @@
 networks:
-  traefik_network:
+  traefik_minecraft-server_network:
     external: true
 
 services:
@@ -15,7 +15,7 @@ services:
     stdin_open: true
     tty: true
     networks:
-      - traefik_network
+      - traefik_minecraft-server_network
     expose:
       - 25565
     volumes:
@@ -23,6 +23,8 @@ services:
     labels:
       ## Traefik
       - traefik.enable=true
+      # Docker network
+      - traefik.docker.network=traefik_minecraft-server_network
       # Router
       - traefik.tcp.routers.${MINECRAFT_SERVER_CONTAINER_NAME}.entryPoints=minecraft
       - traefik.tcp.routers.${MINECRAFT_SERVER_CONTAINER_NAME}.rule=HostSNI(`*`)

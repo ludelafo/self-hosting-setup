@@ -63,7 +63,7 @@ For qBittorrent, in "Tools" > "Options" > "Web UI":
 
 !!! warning
 
-    The application must only be reachable through the reverse proxy: it is not published on a port of the server, only exposed to `traefik_network`. Otherwise, anyone could reach it without logging in.
+    The application must only be reachable through the reverse proxy: it is not published on a port of the server, only exposed to its own network, shared with Traefik only (see [Separate the applications](../../04-services/03-reverse-proxy/index.md#separate-the-applications)). Otherwise, anyone (or any other application) could reach it without logging in.
 
 ## Add a new user
 

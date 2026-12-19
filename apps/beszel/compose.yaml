@@ -1,5 +1,5 @@
 networks:
-  traefik_network:
+  traefik_beszel_network:
     external: true
 
 volumes:
@@ -23,7 +23,7 @@ services:
     environment:
       - APP_URL=https://${BESZEL_FQDN}
     networks:
-      - traefik_network
+      - traefik_beszel_network
     expose:
       - 8090
     volumes:
@@ -35,6 +35,8 @@ services:
     labels:
       ## Traefik
       - traefik.enable=true
+      # Docker network
+      - traefik.docker.network=traefik_beszel_network
       # Router
       - traefik.http.routers.${BESZEL_CONTAINER_NAME}.entryPoints=websecure
       - traefik.http.routers.${BESZEL_CONTAINER_NAME}.rule=Host(`${BESZEL_FQDN}`)

@@ -1,5 +1,5 @@
 networks:
-  traefik_network:
+  traefik_navidrome_network:
     external: true
 
 services:
@@ -15,7 +15,7 @@ services:
       - ND_MUSICFOLDER=/media
     user: 1000:1000
     networks:
-      - traefik_network
+      - traefik_navidrome_network
     expose:
       - 4533
     volumes:
@@ -24,6 +24,8 @@ services:
     labels:
       ## Traefik
       - traefik.enable=true
+      # Docker network
+      - traefik.docker.network=traefik_navidrome_network
       # Router
       - traefik.http.routers.${NAVIDROME_CONTAINER_NAME}.entryPoints=websecure
       - traefik.http.routers.${NAVIDROME_CONTAINER_NAME}.rule=Host(`${NAVIDROME_FQDN}`)

@@ -20,14 +20,14 @@ Pocket ID is behind the reverse proxy (`TRUST_PROXY=true`), and its data is
 encrypted with a key stored in its encrypted secrets (`pocket-id.secrets.env`,
 as `ENCRYPTION_KEY`):
 
-```bash
+``` bash
 # Create the encryption key of Pocket ID
 openssl rand -base64 32
 ```
 
-```yaml
+``` yaml
 networks:
-  traefik_network:
+  traefik_pocket-id_network:
     external: true
 
 services:
@@ -42,14 +42,14 @@ services:
       - APP_URL=https://${POCKET_ID_FQDN}
       - TRUST_PROXY=true
     networks:
-      - traefik_network
+      - traefik_pocket-id_network
     expose:
       - 1411
     volumes:
       - ${POCKET_ID_DATA_PATH}:/app/data
 ```
 
-```yaml
+``` yaml
 ---
 # Pocket ID
 name: pocket-id
@@ -86,7 +86,7 @@ encrypted secrets of Traefik (`traefik.secrets.env`). The middlewares are
 defined in the dynamic configuration of Traefik (`traefik_dynamic` in
 `apps/traefik/compose.yaml`):
 
-```yaml
+``` yaml
 http:
   middlewares:
     # Any user authenticated with Pocket ID. Its settings are reused by the

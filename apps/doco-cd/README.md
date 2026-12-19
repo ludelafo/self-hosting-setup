@@ -254,15 +254,21 @@ deployed until `main` moves on:
 - doco-cd never deploys a commit that is an ancestor of the deployed one, to
   avoid going back in time. If the branch was created from the latest `main`,
   the regular polls of `main` are skipped while the branch is deployed.
-- Merging the branch (or pushing any other commit to `main`) deploys `main`
+- Merging the branch (or any other pull request into `main`) deploys `main`
   again at the next poll.
-- To go back to `main` without merging (e.g. the branch is abandoned), push a
-  commit to `main`, even an empty one:
+- To go back to `main` without merging (e.g. the branch is abandoned), merge a
+  pull request into `main`, even one with an empty commit. `main` is protected:
+  it cannot be pushed to directly.
 
   ```bash
+  git switch --create redeploy-main origin/main
   git commit --allow-empty -m "Redeploy main"
-  git push
+  git push --set-upstream origin redeploy-main
+  gh pr create --fill
   ```
+
+  Then merge the pull request on GitHub. If GitHub refuses to merge it because
+  it has no changes, change any file in it instead (for example a comment).
 
 - If the branch is behind `main` (commits were pushed to `main` after the branch
   was created), deploying it temporarily removes these commits: the next poll of

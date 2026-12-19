@@ -1,5 +1,5 @@
 networks:
-  traefik_network:
+  traefik_pocket-id_network:
     external: true
 
 services:
@@ -14,7 +14,7 @@ services:
       - APP_URL=https://${POCKET_ID_FQDN}
       - TRUST_PROXY=true
     networks:
-      - traefik_network
+      - traefik_pocket-id_network
     expose:
       - 1411
     volumes:
@@ -28,6 +28,8 @@ services:
     labels:
       ## Traefik
       - traefik.enable=true
+      # Docker network
+      - traefik.docker.network=traefik_pocket-id_network
       # Router
       - traefik.http.routers.${POCKET_ID_CONTAINER_NAME}.entryPoints=websecure
       - traefik.http.routers.${POCKET_ID_CONTAINER_NAME}.rule=Host(`${POCKET_ID_FQDN}`)
