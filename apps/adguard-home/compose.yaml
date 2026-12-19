@@ -1,7 +1,7 @@
 services:
   adguard-home:
     container_name: ${ADGUARD_HOME_CONTAINER_NAME}
-    image: adguard/adguardhome:v1.0.2
+    image: adguard/adguardhome:v1.0.2@sha256:bf07bd1fcdc47c4b5878897442d77ff8ed103de9cbe65c6b1d868829bf86d152
     restart: unless-stopped
     read_only: true
     tmpfs:

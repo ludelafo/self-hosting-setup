@@ -12,7 +12,7 @@ services:
   # https://github.com/wollomatic/socket-proxy
   dynacat-socket-proxy:
     container_name: ${DYNACAT_SOCKET_PROXY_CONTAINER_NAME}
-    image: wollomatic/socket-proxy:1.14.0
+    image: wollomatic/socket-proxy:1.14.0@sha256:fead157c4de4092461267092be49c993c2e6dd296a54c89ed04b8c870016b045
     restart: unless-stopped
     # Unprivileged user, member of the `docker` group of the host to read the
     # Docker socket
@@ -45,7 +45,7 @@ services:
 
   dynacat:
     container_name: ${DYNACAT_CONTAINER_NAME}
-    image: panonim/dynacat:3.0.4
+    image: panonim/dynacat:3.0.4@sha256:a102e38710eeef7655eee08c980fb78418b310699138f4a3e47919f7c745faaa
     restart: unless-stopped
     user: ${DYNACAT_UID}:${DYNACAT_GID}
     read_only: true
