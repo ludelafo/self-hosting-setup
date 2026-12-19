@@ -8,7 +8,7 @@ networks:
 services:
   syncthing:
     container_name: ${SYNCTHING_CONTAINER_NAME}
-    image: syncthing/syncthing:2.2.0
+    image: syncthing/syncthing:2.2.0@sha256:49a99e4b6c1304ecd7b726a0fc04c6481a51aa47b5b1cecfb7b595f2ef4f9078
     restart: unless-stopped
     user: ${SYNCTHING_PUID}:${SYNCTHING_PGID}
     read_only: true

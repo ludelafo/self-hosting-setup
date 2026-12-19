@@ -14,7 +14,7 @@ services:
     # interruption of Doco-CD (not of the deployed services) while it restarts.
     # https://doco.cd/latest/Advanced/Self-Updating/
     container_name: ${DOCO_CD_CONTAINER_NAME}
-    image: ghcr.io/kimdre/doco-cd:0.142.0
+    image: ghcr.io/kimdre/doco-cd:0.142.0@sha256:ac8bcb185d163290f3f53d6819e0f5393b93a1b3fe269dca1f30e881d4567ba9
     restart: unless-stopped
     # Runs as root: it controls Docker (and so the host) through the Docker
     # socket anyway, but cannot do more than that inside its container

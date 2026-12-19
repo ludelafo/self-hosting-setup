@@ -21,7 +21,7 @@ secrets:
 services:
   beszel:
     container_name: ${BESZEL_CONTAINER_NAME}
-    image: henrygd/beszel:0.21.2
+    image: henrygd/beszel:0.21.2@sha256:b0be90bd4aee2993fde763032a5098ce4386fba43cfe5031ec017b8d9e8c97a2
     restart: unless-stopped
     user: ${BESZEL_UID}:${BESZEL_GID}
     read_only: true
@@ -73,7 +73,7 @@ services:
   # https://github.com/wollomatic/socket-proxy
   beszel-socket-proxy:
     container_name: ${BESZEL_SOCKET_PROXY_CONTAINER_NAME}
-    image: wollomatic/socket-proxy:1.14.0
+    image: wollomatic/socket-proxy:1.14.0@sha256:fead157c4de4092461267092be49c993c2e6dd296a54c89ed04b8c870016b045
     restart: unless-stopped
     # Unprivileged user, with the `root` group as main group, which owns the
     # Unix socket: the agent runs as root without the capabilities to bypass the
@@ -105,7 +105,7 @@ services:
 
   beszel-agent:
     container_name: ${BESZEL_AGENT_CONTAINER_NAME}
-    image: henrygd/beszel-agent:0.21.2-alpine
+    image: henrygd/beszel-agent:0.21.2-alpine@sha256:2ea69d4c9a6690d07368d50762cf606281d96b447cdd411855c87ff4027465d9
     restart: unless-stopped
     read_only: true
     tmpfs:
