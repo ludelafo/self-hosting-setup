@@ -13,54 +13,49 @@ edit_uri = "edit/main/docs/"
 docs_dir = "docs"
 
 nav = [
-  { "History and objectives" = "index.md" },
-  { "Simple setup" = [
-    { "Introduction" = "simple-setup/index.md" },
-    { "Prerequisites" = [
-      "simple-setup/01-prerequisites/01-required-hardware/index.md",
-      "simple-setup/01-prerequisites/02-password-manager/index.md",
-      "simple-setup/01-prerequisites/03-git-repository/index.md",
-      "simple-setup/01-prerequisites/04-domain-name/index.md",
-      "simple-setup/01-prerequisites/05-notifications/index.md",
-    ] },
-    { "Hardware" = [
-      "simple-setup/02-hardware/01-server/index.md",
-      "simple-setup/02-hardware/02-storage/index.md",
-      "simple-setup/02-hardware/03-network/index.md",
-    ] },
-    { "Software" = [
-      "simple-setup/03-software/01-bios-uefi/index.md",
-      "simple-setup/03-software/02-operating-system/index.md",
-      "simple-setup/03-software/03-ssh/index.md",
-      "simple-setup/03-software/04-firewall/index.md",
-      "simple-setup/03-software/05-containerization/index.md",
-      "simple-setup/03-software/06-users-and-groups/index.md",
-      "simple-setup/03-software/07-unlocking-the-disks-on-boot/index.md",
-    ] },
-    { "Services" = [
-      "simple-setup/04-services/01-configuration-management/index.md",
-      "simple-setup/04-services/02-dns-and-dhcp/index.md",
-      "simple-setup/04-services/03-reverse-proxy/index.md",
-      "simple-setup/04-services/04-remote-access/index.md",
-      "simple-setup/04-services/05-authentication/index.md",
-      "simple-setup/04-services/06-monitoring/index.md",
-      "simple-setup/04-services/07-backups/index.md",
-    ] },
-    { "Extend the setup" = [
-      "simple-setup/05-extend-the-setup/01-add-an-application-without-authentication/index.md",
-      "simple-setup/05-extend-the-setup/02-add-an-application-with-openid-connect/index.md",
-      "simple-setup/05-extend-the-setup/03-add-an-application-without-openid-connect/index.md",
-    ] },
-    { "Going further" = [
-      "simple-setup/06-going-further/01-next-steps/index.md",
-    ] },
+  { "Home" = "index.md" },
+  { "Getting started" = [
+    "01-getting-started/01-required-hardware/index.md",
+    "01-getting-started/02-password-manager/index.md",
+    "01-getting-started/03-git-repository/index.md",
+    "01-getting-started/04-domain-name/index.md",
+    "01-getting-started/05-notifications/index.md",
   ] },
-  { "Advanced setup" = "advanced-setup/index.md" },
+  { "Hardware" = [
+    "02-hardware/01-server/index.md",
+    "02-hardware/02-storage/index.md",
+    "02-hardware/03-network/index.md",
+  ] },
+  { "Software" = [
+    "03-software/01-bios-uefi/index.md",
+    "03-software/02-operating-system/index.md",
+    "03-software/03-power-saving/index.md",
+    "03-software/04-ssh/index.md",
+    "03-software/05-firewall/index.md",
+    "03-software/06-containerization/index.md",
+    "03-software/07-users-and-groups/index.md",
+    "03-software/08-unlocking-the-disks-on-boot/index.md",
+  ] },
+  { "Services" = [
+    "04-services/01-configuration-management/index.md",
+    "04-services/02-dns-and-dhcp/index.md",
+    "04-services/03-reverse-proxy/index.md",
+    "04-services/04-remote-access/index.md",
+    "04-services/05-authentication/index.md",
+    "04-services/06-monitoring/index.md",
+    "04-services/07-backups/index.md",
+  ] },
+  { "Extending the setup" = [
+    "05-extending-the-setup/01-add-an-application-without-authentication/index.md",
+    "05-extending-the-setup/02-add-an-application-with-openid-connect/index.md",
+    "05-extending-the-setup/03-add-an-application-without-openid-connect/index.md",
+    "05-extending-the-setup/04-next-steps/index.md",
+  ] },
   { "Miscellaneous" = [
-    "miscellaneous/01-luks-and-clevis-cheat-sheet/index.md",
-    "miscellaneous/02-front-panel-leds-cheat-sheet/index.md",
-    "miscellaneous/03-disks-spin-down-cheat-sheet/index.md",
-    "miscellaneous/04-doco-cd-cheat-sheet/index.md",
+    "06-miscellaneous/01-luks-and-clevis-cheat-sheet/index.md",
+    "06-miscellaneous/02-front-panel-leds-cheat-sheet/index.md",
+    "06-miscellaneous/03-disks-spin-down-cheat-sheet/index.md",
+    "06-miscellaneous/04-doco-cd-cheat-sheet/index.md",
   ] },
 ]
 

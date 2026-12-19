@@ -121,6 +121,7 @@ environment:
   POCKET_ID_UID: "2007"
   POCKET_ID_GID: "2007"
   POCKET_ID_DATA_PATH: /srv/apps/pocket-id/data
+  POCKET_ID_CACHE_PATH: /srv/apps/pocket-id/cache
 
 ---
 # qBittorrent
