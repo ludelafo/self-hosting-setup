@@ -410,10 +410,10 @@ so their names never change:
 
     To find the MAC address of the network interfaces, run `ip link` or `ip addr`. The MAC address is the value after `link/ether`.
 
-| Interface | Speed      | MAC address         | Configuration                               |
-| --------- | ---------- | ------------------- | ------------------------------------------- |
-| `nic0`    | 2.5 Gbit/s | `6c:1f:f7:56:2f:72` | Static IP `192.168.1.2`                     |
-| `nic1`    | 10 Gbit/s  | `6c:1f:f7:56:2f:71` | Disabled in the BIOS[^disabled-in-the-bios] |
+| Interface | Speed      | MAC address         | Configuration           |
+| --------- | ---------- | ------------------- | ----------------------- |
+| `nic0`    | 2.5 Gbit/s | `6c:1f:f7:56:2f:72` | Static IP `192.168.1.2` |
+| `nic1`    | 10 Gbit/s  | `6c:1f:f7:56:2f:71` | Not in use              |
 
 ``` bash
 # Rename the network interfaces from their MAC address
@@ -629,14 +629,15 @@ add_encrypted_disk() (
 )
 ```
 
-Then, call the function for each disk, with its ID from the list above:
+Then, call the function for each disk, with its ID from the list above (here,
+the disks of the [Storage](../../02-hardware/02-storage/index.md) page):
 
 ``` bash
 # Add the storage disk
-add_encrypted_disk storage /dev/disk/by-id/<storage disk ID>
+add_encrypted_disk storage /dev/disk/by-id/ata-WDC_WUH721818ALE6L4_3FGALXET
 
 # Add the backups disk
-add_encrypted_disk backups /dev/disk/by-id/<backups disk ID>
+add_encrypted_disk backups /dev/disk/by-id/ata-WDC_WD2003FYYS-18W0B0_WD-WCAY00334366
 ```
 
 To check, `lsblk --fs` displays `storage_crypt` mounted on `/srv/storage` and
@@ -674,10 +675,10 @@ name_disk() (
 )
 
 # Name the storage disk
-name_disk storage /dev/disk/by-id/<storage disk ID>
+name_disk storage /dev/disk/by-id/ata-WDC_WUH721818ALE6L4_3FGALXET
 
 # Name the backups disk
-name_disk backups /dev/disk/by-id/<backups disk ID>
+name_disk backups /dev/disk/by-id/ata-WDC_WD2003FYYS-18W0B0_WD-WCAY00334366
 
 # Apply the rules
 sudo udevadm control --reload
@@ -845,7 +846,7 @@ done
 
 Check in particular that the colors can still be told apart at a low brightness.
 At the lowest brightness (`1`), the LEDs are barely visible and the colors are
-hard to tell apart: a brightness of `32` is used in the configuration below,
+hard to tell apart: a brightness of `16` is used in the configuration below,
 which is discreet while keeping the colors distinct.
 
 #### Configure the LEDs
@@ -872,11 +873,11 @@ The configuration is in `/etc/ugreen-leds.conf`. The main options are:
 | `COLOR_DISK_HEALTH`     | `255 255 255` | `255 255 255` | Color of a healthy disk (RGB).                                                                                 |
 | `COLOR_DISK_STANDBY`    | `0 0 255`     | `0 0 255`     | Color of a disk in standby (RGB).                                                                              |
 | `COLOR_SMART_FAIL`      | `255 0 0`     | `255 0 0`     | Color of a disk that fails its SMART check (RGB).                                                              |
-| `BRIGHTNESS_DISK_LEDS`  | `255`         | `32`          | Brightness of the disk LEDs (1 to 255).                                                                        |
+| `BRIGHTNESS_DISK_LEDS`  | `255`         | `16`          | Brightness of the disk LEDs (1 to 255).                                                                        |
 | `CHECK_LINK_SPEED`      | `false`       | `true`        | Set the color of the network LED from the link speed.                                                          |
 | `COLOR_NETDEV_LINK_*`   | (see below)   | (see below)   | Color of the network LED for each link speed (RGB).                                                            |
-| `BRIGHTNESS_NETDEV_LED` | `255`         | `32`          | Brightness of the network LED (1 to 255).                                                                      |
-| `BRIGHTNESS_POWER`      | `255`         | `32`          | Brightness of the power LED (0 turns it off).                                                                  |
+| `BRIGHTNESS_NETDEV_LED` | `255`         | `16`          | Brightness of the network LED (1 to 255).                                                                      |
+| `BRIGHTNESS_POWER`      | `255`         | `16`          | Brightness of the power LED (0 turns it off).                                                                  |
 
 The colors of the network LED for each link speed are:
 
@@ -894,9 +895,9 @@ at full speed.
 # Low brightness for all the LEDs, SMART checks every 2 hours (to let the disks
 # spin down), and color of the network LED from the link speed
 sudo sed --in-place \
-    --expression 's/^BRIGHTNESS_DISK_LEDS=.*/BRIGHTNESS_DISK_LEDS="32"/' \
-    --expression 's/^BRIGHTNESS_NETDEV_LED=.*/BRIGHTNESS_NETDEV_LED="32"/' \
-    --expression 's/^BRIGHTNESS_POWER=.*/BRIGHTNESS_POWER=32/' \
+    --expression 's/^BRIGHTNESS_DISK_LEDS=.*/BRIGHTNESS_DISK_LEDS="16"/' \
+    --expression 's/^BRIGHTNESS_NETDEV_LED=.*/BRIGHTNESS_NETDEV_LED="16"/' \
+    --expression 's/^BRIGHTNESS_POWER=.*/BRIGHTNESS_POWER=16/' \
     --expression 's/^CHECK_SMART_INTERVAL=.*/CHECK_SMART_INTERVAL=7200/' \
     --expression 's/^CHECK_LINK_SPEED=.*/CHECK_LINK_SPEED=true/' \
     --expression 's/^COLOR_NETDEV_LINK_100=.*/COLOR_NETDEV_LINK_100="255 255 0"/' \
@@ -927,8 +928,9 @@ To check that each disk is matched to the right LED, read from one disk and
 check that the LED of its bay blinks:
 
 ``` bash
-# Read 2 GB from a disk (replace with its ID)
-sudo dd if=/dev/disk/by-id/<disk ID> of=/dev/null bs=1M count=2000 iflag=direct
+# Read 2 GB from the storage disk (for the backups disk, use
+# /dev/disk/by-id/ata-WDC_WD2003FYYS-18W0B0_WD-WCAY00334366)
+sudo dd if=/dev/disk/by-id/ata-WDC_WUH721818ALE6L4_3FGALXET of=/dev/null bs=1M count=2000 iflag=direct
 ```
 
 To update the project, run `git pull` in its directory and repeat the steps
@@ -946,7 +948,3 @@ see the
     - <https://github.com/miskcoo/ugreen_leds_controller>
     - <https://github.com/Damien91070/ugreen-led-control>
     - <https://gist.github.com/Kerryliu/c380bb6b3b69be5671105fc23e19b7e8>
-
-<!-- Footnotes -->
-
-[^disabled-in-the-bios]: To reduce power consumption and heat generation, as mentioned in [Enable power saving features](../03-power-saving/index.md#enable-power-saving-features).

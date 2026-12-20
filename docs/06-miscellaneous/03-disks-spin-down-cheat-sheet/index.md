@@ -10,9 +10,16 @@ server. The spin down is set up in the
 [Power saving](../../03-software/03-power-saving/index.md#spin-down-the-disks)
 page.
 
-In the commands below, `<disk>` is the disk, for example
-`/dev/disk/by-id/<disk ID>`, and `<sdX>` its name given by Linux (for example,
-`sda`, as displayed by `lsblk`).
+In the commands below, `<disk>` is the path of the disk in `/dev/disk/by-id/`
+(see [Storage](../../02-hardware/02-storage/index.md)):
+
+| Disk    | Path                                                        |
+| ------- | ----------------------------------------------------------- |
+| Storage | `/dev/disk/by-id/ata-WDC_WUH721818ALE6L4_3FGALXET`          |
+| Backups | `/dev/disk/by-id/ata-WDC_WD2003FYYS-18W0B0_WD-WCAY00334366` |
+
+and `<sdX>` its name given by Linux (for example, `sda`), as displayed by
+`basename "$(readlink -f <disk>)"`.
 
 ## Check the power state
 
@@ -46,13 +53,8 @@ The front panel LED of a disk in standby is blue (see the
 # Spin down a disk now
 sudo hdparm -y <disk>
 
-# Set the spin down delay of a disk until the next boot (0 = never, 1 to 240 =
-# multiples of 5 seconds, 241 to 251 = multiples of 30 minutes: 241 = 30
-# minutes, 242 = 1 hour)
-sudo hdparm -S 241 <disk>
-
-# Display the spin down delays applied at boot
-cat /etc/hdparm.conf
+# Display the APM level of a disk (expected: 254, see the Power saving page)
+sudo hdparm -B <disk>
 
 # Wake a disk up by reading 1 MB directly from it (reading a file can be served
 # from the memory and not reach the disk)
@@ -71,6 +73,30 @@ done
     Each spin up wears the disk a little. Do not spin the disks down more often
     than needed: the delays used (1 hour for the storage disk, 30 minutes for
     the backups disk) avoid spinning a disk up and down during a period of use.
+
+## Manage hd-idle
+
+```bash
+# Display the status and the options of hd-idle
+systemctl status hd-idle
+cat /etc/default/hd-idle
+
+# Display the spin downs and spin ups of the disks (a spinup line is an access)
+journalctl --unit hd-idle --since today
+
+# Display the spin cycles, with how long each disk was running and stopped (a
+# line is written at each spin up)
+cat /var/log/hd-idle.log
+
+# Restart hd-idle after a change of its options
+sudo systemctl restart hd-idle
+
+# Test a short delay of 5 minutes for a disk (Ctrl+C to stop, then start the
+# service again)
+sudo systemctl stop hd-idle
+sudo hd-idle -i 0 -c ata -a <disk> -i 300
+sudo systemctl start hd-idle
+```
 
 ## Find what wakes a disk up
 
@@ -143,62 +169,56 @@ sudo systemctl restart smartmontools
 sudo smartctl --health <disk>
 ```
 
-## Use hd-idle instead of the delay of the disk
+## Use the delay of the disk instead of hd-idle
 
-Some disks ignore the delay set by `hdparm`, forget it after a spin up, or spin
-down on their own a few seconds after an access. For them,
-[hd-idle](https://github.com/adelolmo/hd-idle) watches the accesses to the disks
-and spins them down itself. Use only one of the two for a disk: disable its
-delay first.
+The disks also have their own spin down delay, set with `hdparm -S`. It needs no
+service, but depends on the disk: some ignore it, forget it, or need an APM
+level of 127 or lower, which can make them spin down or park their heads very
+often. SMART checks also restart it on many disks. Use only one of the two for a
+disk: remove it from `/etc/default/hd-idle` first.
 
 ```bash
-# Disable the delay of the disk (and remove its block from /etc/hdparm.conf)
-sudo hdparm -S 0 <disk>
+# Set the spin down delay of a disk until the next boot (0 = never, 1 to 240 =
+# multiples of 5 seconds, 241 to 251 = multiples of 30 minutes: 241 = 30
+# minutes, 242 = 1 hour)
+sudo hdparm -S 241 <disk>
 
-# Install hd-idle
-sudo apt install --yes hd-idle
-
-# Check the options of the installed version (the way to name a disk with -a
-# changes from one version to another)
-hd-idle -h
+# Allow the disk to spin down on its own, if its own delay is ignored (until
+# the next boot)
+sudo hdparm -B 127 <disk>
 ```
 
-Then, in `/etc/default/hd-idle`, spin down only the given disks (`-i 0` first
-disables the spin down for all the other disks), with the ATA command, and log
-the spin downs and spin ups:
+To apply them at boot and each time the disk appears, add a block for the disk
+to `/etc/hdparm.conf`:
 
-```bash
-START_HD_IDLE=true
-HD_IDLE_OPTS="-i 0 -a <disk> -i 3600 -c ata -l /var/log/hd-idle.log"
-```
-
-```bash
-# Enable and start hd-idle, then follow its log
-sudo systemctl enable --now hd-idle
-tail -f /var/log/hd-idle.log
+```text
+<disk> {
+    apm = 127
+    spindown_time = 241
+}
 ```
 
 ## Troubleshooting
 
-| Symptom                                                    | Likely cause                                                        | Action                                                                                                                       |
-| ---------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `hdparm -y` works, but the disk never spins down on its own | The APM level does not allow it, or something accesses the disk.     | Check the APM level (`sudo hdparm -B <disk>`, set 127 if 128 to 254), then [find what wakes the disk up](#find-what-wakes-a-disk-up). |
-| The disk spins down a few seconds after an access          | Another tool spins it down, or the disk manages it on its own.      | Look for other tools (`ps aux \| grep -E 'hd-idle\|hdparm'`, `grep -ri hdparm /etc /lib/udev`), test with `sudo hdparm -S 0 <disk>`. |
-| The delay is lost after a spin up or a reboot              | The disk resets its settings.                                       | Check `/etc/hdparm.conf`, or use [hd-idle](#use-hd-idle-instead-of-the-delay-of-the-disk).                                  |
-| The disk wakes up every few minutes                        | SMART checks, applications, file shares.                            | [Find what wakes the disk up](#find-what-wakes-a-disk-up).                                                                   |
-| The disk is in standby right after a read                  | The read was served from the memory (page cache).                   | Read with `dd ... iflag=direct` (see [Spin down a disk](#spin-down-a-disk)).                                                 |
-| `hdparm -I` does not show `Power Management feature set`   | The disk or the controller does not support it.                     | The disk cannot be spun down by Linux.                                                                                       |
-| `Load_Cycle_Count` grows by hundreds per day               | The APM level is too aggressive: the disk parks its heads very often. | Raise the APM level (128 or higher) and use [hd-idle](#use-hd-idle-instead-of-the-delay-of-the-disk).                       |
+| Symptom | Likely cause | Action |
+| --- | --- | --- |
+| hd-idle never logs `spindown` for a disk | The path of the disk is wrong, or something accesses the disk. | Check the options (`systemctl status hd-idle`), then [find what wakes the disk up](#find-what-wakes-a-disk-up). |
+| hd-idle logs `spindown`, but the disk keeps spinning | The disk does not accept the command. | Check that the options contain `-c ata`, and that `sudo hdparm -y <disk>` spins the disk down. |
+| The disk spins down a few seconds after an access | A leftover test delay or APM level, another tool, or the disk itself. | See [Find what spins the disks down too early](../../03-software/03-power-saving/index.md#find-what-spins-the-disks-down-too-early). |
+| The disk wakes up every few minutes | Applications, file shares, SMART checks of the disk in standby. | [Find what wakes the disk up](#find-what-wakes-a-disk-up). |
+| The disk keeps spinning after a SMART check woke it up | hd-idle only spins a disk down after a read or a write. | Expected: the disk spins down after its next access. |
+| The disk is in standby right after a read | The read was served from the memory (page cache). | Read with `dd ... iflag=direct` (see [Spin down a disk](#spin-down-a-disk)). |
+| `hdparm -I` does not show `Power Management feature set` | The disk or the controller does not support it. | The disk cannot be spun down by Linux. |
+| `Load_Cycle_Count` grows by hundreds per day | The APM level is too aggressive: the disk parks its heads very often. | Set the APM level back to 254 (`sudo hdparm -B 254 <disk>`), and remove any `apm` line from `/etc/hdparm.conf`. |
 
 ## Undo the spin down
 
 ```bash
-# Disable the delay of a disk until the next boot
-sudo hdparm -S 0 <disk>
+# Stop spinning down a disk: remove its `-a <disk> -i <seconds>` options, then
+# restart hd-idle
+sudoedit /etc/default/hd-idle
+sudo systemctl restart hd-idle
 
-# Remove the block of the disk from the configuration applied at boot
-sudoedit /etc/hdparm.conf
-
-# Stop hd-idle, if used
+# Stop spinning down all the disks
 sudo systemctl disable --now hd-idle
 ```
