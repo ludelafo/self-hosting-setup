@@ -14,8 +14,15 @@ page.
 
 In the commands below:
 
-- `<disk>` is the encrypted disk or partition, for example `/dev/nvme0n1p3` for
-  the system disk, or `/dev/disk/by-id/<disk ID>` for an additional disk.
+- `<disk>` is the encrypted disk or partition: `/dev/nvme0n1p3` for the system
+  disk, or the path of an additional disk in `/dev/disk/by-id/` (see
+  [Storage](../../02-hardware/02-storage/index.md)):
+
+    | Disk    | Path                                                        |
+    | ------- | ----------------------------------------------------------- |
+    | Storage | `/dev/disk/by-id/ata-WDC_WUH721818ALE6L4_3FGALXET`          |
+    | Backups | `/dev/disk/by-id/ata-WDC_WD2003FYYS-18W0B0_WD-WCAY00334366` |
+
 - `<name>` is the name of the unlocked disk, for example `storage_crypt` (it
   then appears as `/dev/mapper/storage_crypt`).
 - `<slot>` is the number of a key slot, as displayed by `cryptsetup luksDump`.

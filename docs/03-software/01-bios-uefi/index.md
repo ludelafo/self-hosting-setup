@@ -39,11 +39,11 @@ BIOS/UEFI interface.
 ## Configure the startup
 
 The following settings power the server on automatically after a power outage,
-and boot it from the M.2 NVMe SSD holding the operating system (the second M.2
+and boot it from the M.2 NVMe SSD holding the operating system (the third M.2
 slot):
 
 - [ ] `Chipset` > `PCH-IO Configuration` > `State After G3`: `[S0 State]` (Power
-      on - `S5 State` means stay off).
+  on - `S5 State` means stay off).
 - [ ] `Boot` > `M2-KEYM1 Boot Option`: `[Disabled]`.
-- [ ] `Boot` > `M2-KEYM2 Boot Option`: `[Enabled]`.
-- [ ] `Boot` > `M2-KEYM3 Boot Option`: `[Disabled]`.
+- [ ] `Boot` > `M2-KEYM2 Boot Option` (the hidden one for the original boot drive): `[Disabled]`.
+- [ ] `Boot` > `M2-KEYM3 Boot Option`: `[Enabled]`.

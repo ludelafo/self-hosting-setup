@@ -30,57 +30,36 @@ BIOS/UEFI settings (see
 
     You can tick the checkbox(es) to follow your own progress if you are configuring the same server.
 
-- [ ] `Advanced` > `Power Settings` > `Deep S5(Eup)` : `[Enabled]`.
-- [ ] `Advanced` > `RC ACPI Settings` > `Native ASPM` : `[Auto]`.
+- [ ] `Advanced` > `Power Settings` > `Deep S5(Eup)`: `[Enabled]`.
+- [ ] `Advanced` > `RC ACPI Settings` > `Native ASPM`: `[Auto]`.
 - [ ] `Advanced` > `Power & Performance` > `CPU - Power Management Control` >
-  `C states` : `[Enabled]`.
+  `C states`: `[Enabled]`.
 - [ ] `Advanced` > `Power & Performance` > `CPU - Power Management Control` >
-  `Package C State Limit` : `[Auto]`.
-- [ ] `Advanced` > `Power Settings` > `Enable ACPI Auto Configuration` :
+  `Package C State Limit`: `[Auto]`.
+- [ ] `Advanced` > `Power Settings` (yes, there are two Power Settings entries) > `Enable ACPI Auto Configuration` :
   `[Enabled]`.
 - [ ] `Advanced` > `PCI Subsystem Settings` > `PCI Express Settings` >
-  `ASPM Support` : `[Auto]`.
-- [ ] `Chipset` > `eMMC 5.1 Controller` : `[Enabled]`.
-- [ ] `Chipset` > `M2-KEYM1` : `[Disabled]`.
-- [ ] `Chipset` > `M2-KEYM2` : `[Enabled]`.
-- [ ] `Chipset` > `M2-KEYM3` : `[Disabled]`.
-- [ ] `Chipset` > `Onboard Lan 2` : `[Disabled]`.
-- [ ] `Chipset` > `Front USB Type-c` : `[Enabled]`.
-- [ ] `Chipset` > `Front USB 3.0` : `[Enabled]`.
-- [ ] `Chipset` > `Rear USB 3.0` : `[Disabled]`.
-- [ ] `Chipset` > `Rear USB 2.0-1` : `[Disabled]`.
-- [ ] `Chipset` > `Rear USB 2.0-2` : `[Disabled]`.
-- [ ] `Chipset` > `WIFI` : `[Disabled]`.
-- [ ] `Chipset` > `Bluetooth` : `[Disabled]`.
+  `ASPM Support`: `[Auto]`.
+- [ ] `Chipset` > `eMMC 5.1 Controller`: `[Enabled]`.
+- [ ] `Chipset` > `M2-KEYM1`: `[Disabled]`.
+- [ ] `Chipset` > `M2-KEYM2` (the hidden one for the original boot drive): `[Disabled]`.
+- [ ] `Chipset` > `M2-KEYM3`: `[Enabled]`.
+- [ ] `Chipset` > `Onboard Lan 1` (the 10 Gbit/s link): `[Disabled]`[^10gbit-disabled].
+- [ ] `Chipset` > `Onboard Lan 2` (the 2.5 Gbit/s link): `[Enabled]`.
+- [ ] `Chipset` > `Front USB Type-c`: `[Enabled]`.
+- [ ] `Chipset` > `Front USB 3.0`: `[Enabled]`.
+- [ ] `Chipset` > `Rear USB 3.0`: `[Disabled]`.
+- [ ] `Chipset` > `Rear USB 2.0-1`: `[Disabled]`.
+- [ ] `Chipset` > `Rear USB 2.0-2`: `[Disabled]`.
+- [ ] `Chipset` > `WIFI`: `[Disabled]`.
+- [ ] `Chipset` > `Bluetooth`: `[Disabled]`.
 - [ ] `Chipset` > `System Agent (SA) Configuration` >
-  `PCI Express Configuration` > `PCI Express Root Port 1` > `ASPM`:
-  `[L0sL1]`.
-- [ ] `Chipset` > `System Agent (SA) Configuration` >
-  `PCI Express Configuration` > `PCI Express Root Port 2` > `ASPM`:
-  `[L0sL1]`.
-- [ ] `Chipset` > `System Agent (SA) Configuration` >
-  `PCI Express Configuration` > `PCI Express Root Port 3` > `ASPM`:
+  `PCI Express Configuration` > `PCI Express Root Port N` (each root port)[^if-root-port-disabled] > `ASPM`:
   `[L0sL1]`.
 - [ ] `Chipset` > `PCH-IO Configuration` > `PCI Express Configuration` >
-  `PCI Express Root Port 1` > `ASPM`: `[Auto]`.
+  `PCI Express Root Port N` (each root port)[^if-root-port-disabled] > `ASPM`: `[Auto]`.
 - [ ] `Chipset` > `PCH-IO Configuration` > `PCI Express Configuration` >
-  `PCI Express Root Port 1` > `L1 Substates`: `[L1.1 & L1.2]`.
-- [ ] `Chipset` > `PCH-IO Configuration` > `PCI Express Configuration` >
-  `PCI Express Root Port 5` > `ASPM`: `[Auto]`.
-- [ ] `Chipset` > `PCH-IO Configuration` > `PCI Express Configuration` >
-  `PCI Express Root Port 5` > `L1 Substates`: `[L1.1 & L1.2]`.
-- [ ] `Chipset` > `PCH-IO Configuration` > `PCI Express Configuration` >
-  `PCI Express Root Port 9` > `ASPM`: `[Auto]`.
-- [ ] `Chipset` > `PCH-IO Configuration` > `PCI Express Configuration` >
-  `PCI Express Root Port 9` > `L1 Substates`: `[L1.1 & L1.2]`.
-- [ ] `Chipset` > `PCH-IO Configuration` > `PCI Express Configuration` >
-  `PCI Express Root Port 11` > `ASPM`: `[Auto]`.
-- [ ] `Chipset` > `PCH-IO Configuration` > `PCI Express Configuration` >
-  `PCI Express Root Port 11` > `L1 Substates`: `[L1.1 & L1.2]`.
-- [ ] `Chipset` > `PCH-IO Configuration` > `PCI Express Configuration` >
-  `PCI Express Root Port 12` > `ASPM`: `[Auto]`.
-- [ ] `Chipset` > `PCH-IO Configuration` > `PCI Express Configuration` >
-  `PCI Express Root Port 12` > `L1 Substates`: `[L1.1 & L1.2]`.
+  `PCI Express Root Port N` (each root port)[^if-root-port-disabled] > `L1 Substates`: `[L1.1 & L1.2]`.
 
 ## Check the power saving features
 
@@ -100,11 +79,26 @@ Active State Power Management (ASPM) puts the PCI Express links to sleep when
 they are idle. Check that the BIOS/UEFI lets Linux manage it:
 
 ``` bash
-sudo dmesg | grep -iE 'aspm|_osc'
+# Display the kernel messages of the current boot about ASPM
+sudo journalctl --dmesg --boot | grep -iE 'aspm|_osc'
+```
+
+!!! note
+
+    These messages are only printed at boot. `dmesg` displays the kernel messages from a buffer of limited size, which can already be full of newer messages: the journal keeps all the messages of the boot.
+
+On this server, the output is:
+
+``` text
+acpi PNP0A08:00: _OSC: OS supports [ExtendedConfig ASPM ClockPM Segments MSI HPX-Type3]
+acpi PNP0A08:00: _OSC: platform does not support [AER]
+acpi PNP0A08:00: _OSC: OS now controls [PCIeHotplug SHPCHotplug PME PCIeCapability LTR]
 ```
 
 The `OS now controls` line must contain `PCIeCapability`, and there must be no
-line saying `FADT indicates ASPM is unsupported`.
+line saying `FADT indicates ASPM is unsupported`. The `platform does not support
+[AER]` line is not related to ASPM: AER reports the errors of the PCI Express
+links.
 
 ### Check that ASPM is enabled
 
@@ -115,24 +109,21 @@ sudo lspci -vvv | grep -E '^[0-9a-f]{2}:|LnkCap:|LnkCtl:|L1SubCtl1:'
 - `LnkCap` shows what the device supports.
 - `LnkCtl` shows what is enabled.
 - `L1SubCtl1` shows which L1 substates (deeper sleep states) are enabled, marked
-  with a `+`.
+  with a `+`. It is only displayed for the devices that support them: the root
+  ports of the processor (`00:06.x`) do not.
 
-ASPM must be supported by both ends of a link: the root port (`00:1c.x` and
-`00:1d.x`) and the device behind it. On this server, the expected results are:
+ASPM must be supported by both ends of a link: the root port (`00:06.x` and
+`00:1d.x`) and the device behind it. On this server, the expected
+results are:
 
-| Device                   | `LnkCtl`              | ASPM L1 substates |
-| ------------------------ | --------------------- | ----------------- |
-| Phison NVMe SSD          | `ASPM L1 Enabled`     | L1.1 and L1.2     |
-| ASMedia ASM1164 (SATA)   | `ASPM L0s L1 Enabled` | Not supported     |
-| Intel I226-V (2.5 GbE)   | `ASPM L1 Enabled`     | L1.1 only         |
-| Aquantia AQC113 (10 GbE) | `ASPM Disabled`       | No effect         |
+| Device                 | `LnkCtl`              | ASPM L1 substates                          |
+| ---------------------- | --------------------- | ------------------------------------------ |
+| Phison NVMe SSD        | `ASPM L1 Enabled`     | Not supported by its root port (`00:06.0`) |
+| ASMedia ASM1164 (SATA) | `ASPM L0s L1 Enabled` | Not supported                              |
+| Intel I226-V (2.5 GbE) | `ASPM L1 Enabled`     | L1.1 only                                  |
 
 If a root port shows `ASPM not supported` in `LnkCap`, its `ASPM` setting is
 disabled in the BIOS/UEFI.
-
-!!! note
-
-    The AQC113 network controller reports `ASPM not supported`, so its link stays active whatever the BIOS/UEFI settings are.
 
 ### Check the power management of the SATA links
 
@@ -144,14 +135,38 @@ link:
 cat /sys/class/scsi_host/host*/link_power_management_policy
 ```
 
-| Policy                | Effect                                                                                                                |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `max_performance`     | The links never go to a low-power state.                                                                              |
-| `medium_power`        | The controller puts the links to a low-power state when they are idle.                                                |
-| `med_power_with_dipm` | Same, and the disks can request it as well (Device Initiated Power Management, DIPM). This is the recommended policy. |
-| `min_power`           | The deepest low-power state, which some controllers and disks do not handle well.                                     |
+| Policy                   | Effect                                                                                                                |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `keep_firmware_settings` | Linux keeps the settings of the controller set by the BIOS/UEFI. This is the default for most SATA controllers.       |
+| `max_performance`        | The links never go to a low-power state.                                                                              |
+| `medium_power`           | The controller puts the links to a low-power state when they are idle.                                                |
+| `med_power_with_dipm`    | Same, and the disks can request it as well (Device Initiated Power Management, DIPM). This is the recommended policy. |
+| `min_power`              | The deepest low-power state, which some controllers and disks do not handle well.                                     |
 
-If the policy is not `med_power_with_dipm`, apply it now and at each boot:
+On this server, the four links of the SATA controller (one per disk bay) show
+`keep_firmware_settings`: Linux does not manage their power. To check which
+low-power states the controller supports, display its capabilities, printed at
+boot:
+
+``` bash
+# Display the capabilities of the SATA controller (`part` and `slum` are the
+# low-power states of the links)
+sudo journalctl --dmesg --boot | grep -i 'ahci.*flags'
+```
+
+On this server, the output is:
+
+``` text
+ahci 0000:04:00.0: flags: 64bit ncq sntf stag pm led only pio sxs deso sadm sds apst
+```
+
+The ASM1164 controller lists neither `part` nor `slum` (nor `alpm`, the
+automatic management of these states): its links cannot go to a low-power state,
+and there is nothing to change. The `sadm` and `sds` flags are about DevSleep, a
+low-power state that only some SSDs support, not hard disks.
+
+With another controller, if the policy is not `med_power_with_dipm` and the
+controller supports `part` and `slum`, apply the policy now and at each boot:
 
 ``` bash
 # Apply the policy now
@@ -165,7 +180,7 @@ EOF
 
 !!! warning
 
-    Some SATA controllers handle the low-power states badly. If a disk disappears or the logs show link errors (`sudo dmesg | grep -i ata`), delete the udev rule and set the policy back to `max_performance`.
+    Some SATA controllers handle the low-power states badly. If a disk disappears or the logs show link errors (`sudo dmesg | grep -i ata`), delete the udev rule and reboot to go back to the default policy.
 
 ### Check the power states of the NVMe SSD
 
@@ -181,8 +196,28 @@ sudo nvme id-ctrl /dev/nvme0 | grep -E '^ps '
 sudo nvme get-feature /dev/nvme0 --feature-id 0x0c --human-readable | grep -i 'APSTE'
 ```
 
-If APST is disabled, check the maximum latency that Linux accepts to leave a
-power state (`0` disables APST, the default is `100000`):
+On this server, the power states of the SSD are:
+
+``` text
+ps      0: mp:4.50W operational enlat:0 exlat:0 rrt:0 rrl:0
+ps      1: mp:2.70W operational enlat:0 exlat:0 rrt:1 rrl:1
+ps      2: mp:2.16W operational enlat:0 exlat:0 rrt:2 rrl:2
+ps      3: mp:0.0700W non-operational enlat:1000 exlat:1000 rrt:3 rrl:3
+ps      4: mp:0.0050W non-operational enlat:5000 exlat:50000 rrt:4 rrl:4
+```
+
+- `mp` is the maximum power of the state.
+- `operational` states process requests; `non-operational` states are the
+  idle states, where APST saves power.
+- `enlat` and `exlat` are the time to enter and to leave the state, in
+  microseconds.
+
+APST only uses the states whose entry and exit times add up to less than the
+maximum latency accepted by Linux (`100000` microseconds by default). Here, both
+idle states are used: `ps 3` (2 ms, 0.07 W) and `ps 4` (55 ms, 0.005 W).
+
+If APST is disabled, or does not use the deepest state, check the maximum
+latency accepted by Linux (`0` disables APST):
 
 ``` bash
 cat /sys/module/nvme_core/parameters/default_ps_max_latency_us
@@ -213,24 +248,39 @@ wears the disk is the number of spin-ups, not the delay itself: the delay is
 chosen to avoid spinning a disk up and down several times during a period of
 use.
 
-| Disk    | Delay      | `spindown_time` | Reason                                                        |
-| ------- | ---------- | --------------- | ------------------------------------------------------------- |
-| Storage | 1 hour     | `242`           | Used at any time of the day, often in several short sessions. |
-| Backups | 30 minutes | `241`           | Only used by the backups, twice a day.                        |
+| Disk    | Delay      | Reason                                                        |
+| ------- | ---------- | ------------------------------------------------------------- |
+| Storage | 1 hour     | Used at any time of the day, often in several short sessions. |
+| Backups | 30 minutes | Only used by the backups, twice a day.                        |
 
-The `spindown_time` values from 1 to 240 are multiples of 5 seconds (60 = 5
-minutes), and the values from 241 to 251 are multiples of 30 minutes (241 = 30
-minutes, 242 = 1 hour). `0` disables the spin down.
+The disks are spun down by [hd-idle](https://github.com/adelolmo/hd-idle), a
+service that watches the reads and writes of each disk, and spins the disk down
+once it has been idle for its delay. The disks also have their own spin down
+delay (set with `hdparm -S`), but it is not used here:
+
+| | hd-idle | Delay of the disk (`hdparm -S`) |
+| --- | --- | --- |
+| Behavior | The same on all the disks. | Depends on the disk: some ignore their delay, forget it, or spin down much earlier. |
+| APM level | Any: the factory level is kept. | Often needs a level of 127 or lower, which can let the disk spin down or park its heads on its own, very often. |
+| SMART checks | Not counted as an activity: they do not restart the delay. | Restart the delay on many disks. |
+| Delay | Any number of seconds. | Coded values only (multiples of 5 seconds, then of 30 minutes). |
+| Log | Each spin down and spin up. | None. |
 
 ``` bash
-# Install hdparm (to configure the disks) and smartmontools (SMART checks)
-sudo apt install --yes hdparm smartmontools
+# Install hd-idle (to spin down the disks), hdparm (to check and test the
+# disks) and smartmontools (SMART checks)
+sudo apt install --yes hd-idle hdparm smartmontools
 ```
 
-In the commands below, `<disk>` is the disk, for example
-`/dev/disk/by-id/<disk ID>` (see
-[Add and encrypt additional disks](../02-operating-system/index.md#add-and-encrypt-additional-disks)).
-Use these stable names rather than `/dev/sdX`: the letters can change from one
+In the commands below, `<disk>` is the path of the disk in `/dev/disk/by-id/`
+(see [Storage](../../02-hardware/02-storage/index.md)):
+
+| Disk    | Path                                                        |
+| ------- | ----------------------------------------------------------- |
+| Storage | `/dev/disk/by-id/ata-WDC_WUH721818ALE6L4_3FGALXET`          |
+| Backups | `/dev/disk/by-id/ata-WDC_WD2003FYYS-18W0B0_WD-WCAY00334366` |
+
+Use these stable paths rather than `/dev/sdX`: the letters can change from one
 boot to the next.
 
 ### Check the capabilities of the disks
@@ -245,80 +295,112 @@ sudo hdparm -I <disk> | grep -i -E 'power management|standby|advanced power'
 | Line                                    | Meaning                                                         |
 | --------------------------------------- | --------------------------------------------------------------- |
 | `Power Management feature set`          | The disk can be spun down, with a command or after a delay.     |
-| `Standby timer values`                  | The disk supports a spin down delay (`hdparm -S`).              |
+| `Standby timer values`                  | The disk supports its own spin down delay (`hdparm -S`).        |
 | `Advanced Power Management feature set` | The disk supports Advanced Power Management (APM, `hdparm -B`). |
 | `Advanced power management level`       | The current APM level, if the disk supports APM.                |
 
-If a disk does not support APM, nothing else is needed. Otherwise, its APM
-level decides whether it is allowed to spin down:
+The `Power Management feature set` is the one needed: hd-idle spins the disk
+down with a command. The APM level decides what the disk does on its own:
 
-| APM level  | Effect                                                                              |
-| ---------- | ----------------------------------------------------------------------------------- |
-| 1 to 127   | The disk is allowed to spin down. The lowest levels also park the heads very often. |
-| 128 to 254 | The disk is not allowed to spin down: it can ignore its delay.                      |
-| 255        | APM is disabled.                                                                    |
+| APM level  | Effect                                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| 1 to 127   | The disk is allowed to spin down on its own. The lowest levels also park the heads very often.          |
+| 128 to 254 | The disk does not spin down on its own. The highest levels favor performance: 254 is the maximum.       |
+| 255        | APM is disabled.                                                                                        |
 
-If the level is between 128 and 254, set it to 127: add `apm = 127` to the
-block of the disk in `/etc/hdparm.conf` (see the next section), and apply it now
-with `sudo hdparm -B 127 <disk>`. Avoid the lowest levels: parking the heads
-very often wears the disk (see
-[Monitor the wear of the disks](#monitor-the-wear-of-the-disks)).
+Keep a level between 128 and 254, so the disk does not spin down or park its
+heads on its own, too often (see
+[Monitor the wear of the disks](#monitor-the-wear-of-the-disks)). The command
+sent by hd-idle spins the disk down at any level. On most disks, the level goes
+back to its factory value at each power on: nothing needs to be configured if
+this value is between 128 and 254.
+
+On the server, the storage disk outputs:
+
+```text
+	Standby timer values: spec'd by Standard, no device specific minimum
+	Advanced power management level: 254
+	   *	Power Management feature set
+	   *	Advanced Power Management feature set
+	    	Power-Up In Standby feature set
+	   *	Host-initiated interface power management
+	    	Device-initiated interface power management
+```
+
+And the backups disk:
+
+```text
+	Standby timer values: spec'd by Standard, with device specific minimum
+	Advanced power management level: 254
+	   *	Power Management feature set
+	   *	Advanced Power Management feature set
+	    	Power-Up In Standby feature set
+```
+
+Both disks can be spun down, and their factory APM level of 254 is kept. The
+other lines do not matter here:
+
+- `Standby timer values`: the own delay of the disks is not used.
+- `Power-Up In Standby feature set`: not enabled, so the disks spin up when the
+  server starts, as expected.
+- `Host-initiated interface power management` (storage disk): the disk supports
+  SATA link power management, but the SATA controller does not (see
+  [Check the power management of the SATA links](#check-the-power-management-of-the-sata-links)).
 
 ### Configure the spin down delay
 
-Both disks are configured the same way, so the steps are grouped in a function:
+The `hd-idle` package starts the service as soon as it is installed, with its
+default configuration: it spins down all the disks after 10 minutes. Replace
+the configuration right away:
 
 ``` bash
-# Spin down a disk after a delay without activity
-# Usage: spin_down_disk <name> <disk> <spindown_time>
-spin_down_disk() (
-    set -euo pipefail
-
-    name="$1"
-    disk="$2"
-    spindown_time="$3"
-
-    # Apply the delay at boot and each time the disk is connected
-    sudo tee --append /etc/hdparm.conf > /dev/null << EOF
-
-# Spin down the $name disk after a delay without activity
-$disk {
-    spindown_time = $spindown_time
-}
+# Spin down the storage disk after 1 hour and the backups disk after 30
+# minutes, and no other disk (-i 0 first: the default for the other disks),
+# with the ATA command (-c ata, for SATA disks), and log the spin cycles
+sudo tee /etc/default/hd-idle > /dev/null << 'EOF'
+# Configuration of hd-idle (see `man hd-idle`)
+START_HD_IDLE=true
+HD_IDLE_OPTS="-i 0 -c ata -s 1 -l /var/log/hd-idle.log \
+    -a /dev/disk/by-id/ata-WDC_WUH721818ALE6L4_3FGALXET -i 3600 \
+    -a /dev/disk/by-id/ata-WDC_WD2003FYYS-18W0B0_WD-WCAY00334366 -i 1800"
 EOF
 
-    # Apply the delay now, without rebooting
-    sudo hdparm -S "$spindown_time" "$disk"
-)
+# Apply the configuration
+sudo systemctl enable hd-idle
+sudo systemctl restart hd-idle
 ```
 
-Then, call the function for each disk:
+The options are:
+
+- `-i 0`, before the first disk: the other disks (such as the system disk) are
+  never spun down.
+- `-c ata`: spin down with the ATA command, as `hdparm -y` does. The default
+  SCSI command is meant for USB disks.
+- `-s 1`: resolve the paths of the disks again if they did not exist when the
+  service started.
+- `-l /var/log/hd-idle.log`: log each cycle, with how long the disk was running
+  and stopped. The log is on the system disk, so writing it does not wake the
+  hard disks up.
+- `-a <disk> -i <seconds>`: the delay of each disk.
+
+To check, `systemctl status hd-idle` displays the service as `active (running)`
+with the options above. The spin downs and spin ups are logged in the journal:
 
 ``` bash
-# Spin down the storage disk after 1 hour
-spin_down_disk storage /dev/disk/by-id/<storage disk ID> 242
-
-# Spin down the backups disk after 30 minutes
-spin_down_disk backups /dev/disk/by-id/<backups disk ID> 241
+# Display the spin downs and spin ups of the disks
+journalctl --unit hd-idle --since today
 ```
-
-To check, `cat /etc/hdparm.conf` displays a block for each disk.
 
 ### Avoid waking up the disks
 
-A disk only spins down if nothing accesses it during the delay. The SMART checks
-are such accesses: on many disks, a SMART command restarts the delay, and on a
-disk in standby, it spins the disk up. Every tool that checks SMART must then:
-
-- skip the disks in standby;
-- check less often than the longest delay (1 hour), otherwise an idle disk never
-  reaches the delay.
+hd-idle does not count the SMART checks as an activity: they do not restart its
+delay. But a SMART check of a disk in standby spins the disk up, so every tool
+that checks SMART must skip the disks in standby.
 
 The SMART daemon (`smartd`, installed with smartmontools) checks all the disks
-every 30 minutes by default, which keeps them awake. It is configured to check
-every 2 hours, and to skip the disks in standby, unless they were skipped 12
-times in a row (about a day), so the disks are still checked at least once a
-day:
+every 30 minutes by default. It is configured to check every 2 hours, and to
+skip the disks in standby, unless they were skipped 12 times in a row (about a
+day), so the disks are still checked at least once a day:
 
 ``` bash
 # Check all the disks, except the ones in standby (at most 12 times in a row),
@@ -348,18 +430,22 @@ Other tools check SMART as well:
   [Monitor the wear of the disks](#monitor-the-wear-of-the-disks)): it reads the
   disks every 6 hours and skips the disks in standby.
 
-The checks of all these tools add up: two tools that each check every 2 hours
-can still check a disk more often than every hour. If the disks do not spin
-down, stop the tools one by one to find the one that keeps them awake (see the
-[Disks spin down cheat sheet](../../06-miscellaneous/03-disks-spin-down-cheat-sheet/index.md#find-what-wakes-a-disk-up)).
+!!! note
+
+    hd-idle only spins a disk down after it has seen a read or a write. A disk
+    woken up by a SMART check only (the check of the SMART daemon after 12
+    skips, or the first reading of the Beszel agent) keeps spinning until its
+    next access, then spins down after its delay. As the disks are used every
+    day (the backups disk twice a day, by the backups), this costs a few hours
+    of spinning at most, rarely.
 
 ### Test the spin down
 
 Test the configuration step by step, from a manual spin down to the full delay.
 The commands below display the power state with `hdparm -C`, which never wakes
-the disk up nor restarts its delay. It displays `standby` once the disk is spun
-down, and `active/idle` or `unknown` while it spins (`unknown` is a light idle
-state that `hdparm` does not know, see the
+the disk up. It displays `standby` once the disk is spun down, and `active/idle`
+or `unknown` while it spins (`unknown` is a light idle state that `hdparm` does
+not know, see the
 [Disks spin down cheat sheet](../../06-miscellaneous/03-disks-spin-down-cheat-sheet/index.md#check-the-power-state)).
 
 First, check that the disk spins down and up on demand:
@@ -379,14 +465,24 @@ sudo hdparm -C <disk>
 
     Reading a file to wake a disk up is not reliable: recently read files are served from the memory (the page cache) and do not reach the disk. `dd` with `iflag=direct` bypasses the cache.
 
-Then, check that the disk spins down on its own. To avoid waiting for the full
-delay, set a 5-minute delay until the next boot, and display the power state
-every 30 seconds:
+Then, check that hd-idle spins the disk down. To avoid waiting for the full
+delay, stop the service and run hd-idle in the terminal, with a 5-minute delay
+for the disk:
 
 ``` bash
-# Spin down the disk after 5 minutes without activity (until the next boot)
-sudo hdparm -S 60 <disk>
+# Stop the service, then spin down the disk after 5 minutes without activity
+# (Ctrl+C to stop)
+sudo systemctl stop hd-idle
+sudo hd-idle -i 0 -c ata -a <disk> -i 300
 
+# Start the service again afterwards
+sudo systemctl start hd-idle
+```
+
+In a second terminal, wake the disk up (with the `dd` command above), then
+display its power state every 30 seconds:
+
+``` bash
 # Display the power state every 30 seconds (Ctrl+C to stop)
 while true; do
     echo "$(date +%T) $(sudo hdparm -C <disk> | awk '/drive state/ {print $NF}')"
@@ -394,30 +490,32 @@ while true; do
 done
 ```
 
-The disk must spin for about 5 minutes after the last access, then switch to
-`standby` and stay in standby until the next access:
+hd-idle must display a `spinup` line after the access, then a `spindown` line
+about 5 minutes later, and the disk must switch to `standby` and stay in standby
+until the next access:
 
 - If the disk never spins down, something accesses it (see
   [Find what wakes the disks up](#find-what-wakes-the-disks-up)).
-- If the disk spins down a few seconds after an access, another tool spins it
-  down, or the disk manages it on its own (see the
-  [Disks spin down cheat sheet](../../06-miscellaneous/03-disks-spin-down-cheat-sheet/index.md#troubleshooting)).
+- If the disk spins down before hd-idle displays `spindown`, something else
+  spins it down (see
+  [Find what spins the disks down too early](#find-what-spins-the-disks-down-too-early)).
 
-Set the final delay again afterwards (for example, `sudo hdparm -S 242 <disk>`
-for the storage disk), or reboot.
-
-Finally, leave the server idle for more than the full delay (1 hour), then
-display the power state of the disks with `smartctl`, which also displays the
-light idle states:
+Finally, leave the server idle for more than the full delay (1 hour), then check
+the journal of hd-idle and the power state of the disks with `smartctl`, which
+also displays the light idle states:
 
 ``` bash
+# Display the spin downs and spin ups of the disks
+journalctl --unit hd-idle --since today
+
 # Display the power state of a disk ("STANDBY" once spun down)
 sudo smartctl --info -n standby <disk> | grep -i -E "power mode|standby"
 ```
 
 ### Find what wakes the disks up
 
-If a disk does not spin down, find what accesses it:
+If a disk does not spin down, or spins up often (each `spinup` line of the
+journal of hd-idle is an access), find what accesses it:
 
 ``` bash
 # Display the processes that access the files of the storage disk
@@ -425,18 +523,20 @@ sudo apt install --yes fatrace
 cd /srv/storage && sudo fatrace --current-mount --timestamp
 
 # Display the number of reads and writes of a disk, one minute apart: if they
-# change, something accesses the disk (<sdX> is the name of the disk given by
-# Linux, as displayed by lsblk)
-cat /sys/block/<sdX>/stat; sleep 60; cat /sys/block/<sdX>/stat
+# change, something accesses the disk (the name of the disk given by Linux, such
+# as sda, is found from its stable path)
+sdx=$(basename "$(readlink -f <disk>)")
+cat "/sys/block/$sdx/stat"; sleep 60; cat "/sys/block/$sdx/stat"
 ```
 
 `fatrace` only sees the accesses to files. The read and write counters also see
-the accesses below the filesystem, such as the SMART checks and the filesystem
-itself.
+the accesses below the filesystem, such as the filesystem itself and the SMART
+checks (which hd-idle ignores, but which spin up a disk in standby).
 
 The usual suspects are:
 
-- the SMART checks (see [Avoid waking up the disks](#avoid-waking-up-the-disks));
+- the SMART checks of a disk in standby (see
+  [Avoid waking up the disks](#avoid-waking-up-the-disks));
 - the applications whose data is on the disk, for example a library scan or a
   folder rescan;
 - the clients of the file shares (Samba), which can list folders regularly;
@@ -449,10 +549,76 @@ The usual suspects are:
     (the `ext4lazyinit` kernel thread), which can keep a large disk busy for
     hours. The disk spins down once it is done.
 
-    Some disks ignore the delay set by `hdparm`. For them, the
-    [hd-idle](https://github.com/adelolmo/hd-idle) package spins the disks down
-    itself (see the
-    [Disks spin down cheat sheet](../../06-miscellaneous/03-disks-spin-down-cheat-sheet/index.md#use-hd-idle-instead-of-the-delay-of-the-disk)).
+### Find what spins the disks down too early
+
+A disk that spins down a few seconds or minutes after an access, well before its
+delay, wears faster: each spin down and spin up counts in its
+`Start_Stop_Count` (see
+[Monitor the wear of the disks](#monitor-the-wear-of-the-disks)).
+
+First, check which state the disk is really in, a few seconds after an access:
+
+``` bash
+# Wake the disk up, then display its power state every 5 seconds
+sudo dd if=<disk> of=/dev/null bs=1M count=1 iflag=direct
+for i in $(seq 1 24); do
+    echo "$(date +%T) $(sudo smartctl --info -n standby <disk> | grep -i -E 'power mode|standby')"
+    sleep 5
+done
+```
+
+- `STANDBY`: the disk is spun down. Look for the cause below.
+- `IDLE` (sometimes `IDLE_A`, `IDLE_B` or `IDLE_C`), or `unknown` with
+  `hdparm -C`: the disk still spins, it only saves power, for example by parking
+  its heads. This is not a spin down, but parking the heads every few seconds
+  wears the disk as well: check that its `Load_Cycle_Count` does not grow by
+  hundreds per day.
+
+If the journal of hd-idle has no `spindown` line at that time, something else
+spins the disk down. First, check the own delay and the APM level of the disk:
+a test (`hdparm -S 60`, `hdparm -B 127`) leaves them set until the next boot.
+
+``` bash
+# Disable the own delay of the disk, and set its APM level back to 254 (both
+# until the next boot)
+sudo hdparm -S 0 -B 254 <disk>
+
+# Display the APM level of the disk (expected: 254)
+sudo hdparm -B <disk>
+```
+
+Then, look for another tool that spins the disk down:
+
+``` bash
+# Look for the processes that can spin a disk down
+ps aux | grep -E 'hdparm|udisks' | grep -v grep
+
+# Look for the configurations that set a delay or spin a disk down
+# (without the commented lines)
+grep -r -i -E 'hdparm|spindown|standby|apm' /etc/hdparm.conf /etc/udev/rules.d /etc/systemd /etc/cron* /etc/udisks2 2>/dev/null | grep -v -E ':\s*#'
+
+# Look for the timers that could run such a tool
+systemctl list-timers
+```
+
+`/etc/hdparm.conf` must not set a delay (`spindown_time`) nor an APM level
+(`apm`): it is applied at boot and each time a disk appears (by the rule
+`/lib/udev/rules.d/85-hdparm.rules`).
+
+If no tool is found, the disk itself decides to spin down. Recent disks, such as
+the storage disk (WD Ultrastar), may have their own timers, set with the
+Extended Power Conditions (EPC) feature, that `hdparm` does not configure:
+
+``` bash
+# Display whether the disk supports EPC (a `*` means enabled)
+sudo hdparm -I <disk> | grep -i 'extended power'
+```
+
+If EPC is enabled, its timers can be displayed and changed with
+[openSeaChest](https://github.com/Seagate/openSeaChest) (it also works with the
+disks of other brands), for example with
+`sudo openSeaChest_PowerControl --device <disk> --showEPCSettings`. Its standby
+timer (`Standby Z`) spins the disk down on its own.
 
 ## Monitor the wear of the disks
 
@@ -588,10 +754,10 @@ END {
         if (days < 0.5) { printf "%-45s not enough data yet (12 hours at least)\n", d; continue }
         ssd = (s1[d] - s0[d]) / days
         lcd = (l1[d] - l0[d]) / days
-        ys = (ssd > 0) ? (ssr - s1[d]) / ssd / 365 : -1
-        yl = (lcd > 0) ? (lcr - l1[d]) / lcd / 365 : -1
+        ys = (ssd > 0) ? (ssr - s1[d]) / ssd / 365: -1
+        yl = (lcd > 0) ? (lcr - l1[d]) / lcd / 365: -1
         printf "%-45s %6.1f %10.1f %10.1f %10d %12s %12s\n", d, days, ssd, lcd, s1[d],
-            (ys < 0 ? "n/a" : sprintf("%.1f", ys)), (yl < 0 ? "n/a" : sprintf("%.1f", yl))
+            (ys < 0 ? "n/a": sprintf("%.1f", ys)), (yl < 0 ? "n/a": sprintf("%.1f", yl))
     }
 }' "$log"
 EOF
@@ -615,9 +781,8 @@ sudo disk-wear-report 50000 600000
 If a disk spins up too often, find what wakes it up (see
 [Find what wakes the disks up](#find-what-wakes-the-disks-up)), increase its
 delay, or stop spinning it down. If a disk parks its heads too often while it
-rarely spins up, raise its APM level (128 or higher) and let
-[hd-idle](../../06-miscellaneous/03-disks-spin-down-cheat-sheet/index.md#use-hd-idle-instead-of-the-delay-of-the-disk)
-spin it down.
+rarely spins up, check that its APM level is between 128 and 254 (see
+[Check the capabilities of the disks](#check-the-capabilities-of-the-disks)).
 
 ## Measure the power consumption
 
@@ -641,3 +806,8 @@ faster: it is better not to spin it down.
 
 Measure again after each change (BIOS/UEFI settings, a new disk, a new
 application), to check that the consumption at idle did not increase.
+
+<!-- Footnotes -->
+
+[^10gbit-disabled]: The 10 Gbit/s network controller (Aquantia AQC113) does not support ASPM: its link would always stay active. As it is not used, it is disabled in the BIOS/UEFI (`Onboard Lan 1`), so neither the controller nor its root port (`00:1c.0`) appears in the list. The bottleneck will always be the storage anyway, so the 10 Gbit/s link is not needed. Disabling it saves a few watts.
+[^if-root-port-disabled]: If a root port is disabled in the BIOS/UEFI, it means it was disabled from a previous menu (e.g., `Chipset` > `Onboard Lan 1`), and it does not appear in the list of root ports. You might want to first disable the ports/interfaces you will not use, save the BIOS/UEFI settings, and reboot to see the remaining root ports. Then, set their ASPM and L1 substates.

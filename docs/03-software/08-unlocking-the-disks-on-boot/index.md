@@ -531,7 +531,7 @@ be configured in the initramfs too:
 
 ``` bash
 # Configure the network at boot, before the system disk is unlocked
-sudo sed --in-place 's/^GRUB_CMDLINE_LINUX=.*/GRUB_CMDLINE_LINUX="ifname=nic0:6c:1f:f7:56:2f:71 ip=192.168.1.2::192.168.1.1:255.255.255.0:nas:nic0:none:192.168.1.2"/' /etc/default/grub
+sudo sed --in-place 's/^GRUB_CMDLINE_LINUX=.*/GRUB_CMDLINE_LINUX="ifname=nic0:6c:1f:f7:56:2f:72 ip=192.168.1.2::192.168.1.1:255.255.255.0:nas:nic0:none:192.168.1.2"/' /etc/default/grub
 ```
 
 Then, install Clevis and bind the system disk to the Tang server:

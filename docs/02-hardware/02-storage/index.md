@@ -12,9 +12,23 @@ system and its services.
 
 In the current setup, the server is configured in the following way:
 
-- 1 x 512 GB M.2 NVMe SSD for the operating system and its services.
-- 1 x 18 TB HDD for data storage.
-- 1 x 2 TB HDD for backing up the most important data.
+| Disk    | Use                                       | Model                                        | Size   | Serial number        | Path                                                     |
+| ------- | ----------------------------------------- | -------------------------------------------- | ------ | -------------------- | -------------------------------------------------------- |
+| System  | Operating system and its services         | YSO128GTLCW (M.2 NVMe SSD, Phison E13)       | 128 GB | `511250206196000312` | `/dev/disk/by-id/nvme-YSO128GTLCW-E3C-2_511250206196000312` |
+| Storage | Data storage                              | WD Ultrastar DC HC550 (`WUH721818ALE6L4`)    | 18 TB  | `3FGALXET`           | `/dev/disk/by-id/ata-WDC_WUH721818ALE6L4_3FGALXET`        |
+| Backups | Backups of the most important data        | WD RE4 (`WD2003FYYS`)                        | 2 TB   | `WD-WCAY00334366`    | `/dev/disk/by-id/ata-WDC_WD2003FYYS-18W0B0_WD-WCAY00334366` |
+
+The paths in `/dev/disk/by-id/` never change, unlike the names given by Linux
+(`/dev/sda`, `/dev/sdb`, ...), which can change from one boot to the next. To
+list them:
+
+```bash
+# List the disks with their size, model and serial number
+lsblk --nodeps --output NAME,SIZE,MODEL,SERIAL
+
+# List the stable paths of the disks
+ls -l /dev/disk/by-id/ | grep -v -e -part -e dm- -e lvm-
+```
 
 ## Filesystem tree
 
@@ -41,7 +55,7 @@ in `/srv` (see
     New users and applications appear automatically. The command may wake the hard
     disks up.
 
-``` text
+```text
 ./
 ├── etc/
 │   └── luks/
@@ -284,10 +298,10 @@ and it is not reachable from the Samba shares. The hard disks only hold the
 large files of the users, and are only woken up when these files are used.
 
 Each user has a `~/storage` link to their private directory (see
-[Users and groups](../../03-software/07-users-and-groups/index.md){data-preview}). The
-configuration files that do not change at runtime (for example, the
+[Users and groups](../../03-software/07-users-and-groups/index.md){data-preview}).
+The configuration files that do not change at runtime (for example, the
 configuration of Traefik, Gatus or Dynacat) are not stored on the disks: they
 are deployed from the
-[Git repository](../../01-getting-started/03-git-repository/index.md){data-preview}. The paths
-of each application are set in the deployment configuration of the server
-(`apps/doco-cd/.doco-cd.nas.yaml`).
+[Git repository](../../01-getting-started/03-git-repository/index.md){data-preview}.
+The paths of each application are set in the deployment configuration of the
+server (`apps/doco-cd/.doco-cd.nas.yaml`).
