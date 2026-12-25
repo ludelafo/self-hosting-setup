@@ -5,7 +5,7 @@ networks:
 services:
   frankenphp:
     container_name: ${FRANKENPHP_CONTAINER_NAME}
-    image: dunglas/frankenphp:1.14.2-php8.5-alpine@sha256:1bc06e68b544a4b195fc9ca41e5720637861ce44c8d47e2cd760d3f56a7ecb00
+    image: dunglas/frankenphp:1.14.3-php8.5-alpine@sha256:8b15993933947cce4fa9dc1f071f4c97cb58642d5ec7dd72ff8145330ca41dc6
     restart: unless-stopped
     user: ${FRANKENPHP_UID}:${FRANKENPHP_GID}
     read_only: true
