@@ -58,6 +58,19 @@ environment:
   BESZEL_DOCKER_GID: "973"
 
 ---
+# Databasus
+name: databasus
+working_dir: apps/databasus
+environment:
+  DATABASUS_FQDN: databasus.m3w.ch
+  DATABASUS_CONTAINER_NAME: databasus
+  DATABASUS_UID: "2010"
+  DATABASUS_GID: "2010"
+  DATABASUS_DATA_PATH: /srv/apps/databasus/data
+  DATABASUS_BACKUPS_PATH: /srv/backups/databasus
+  OIDC_USER: ludelafo
+
+---
 # Dynacat
 name: dynacat
 working_dir: apps/dynacat

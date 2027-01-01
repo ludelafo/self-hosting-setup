@@ -27,6 +27,13 @@ the private directory of the user, on the storage disk, to the backups disk:
     - The data of the applications, in `/srv/apps`.
     - A copy of the backups on the offsite server, outside of the home.
 
+The databases of the applications hosted outside of the home are backed up with
+[Databasus](https://databasus.com), at <https://databasus.m3w.ch>, in
+`/srv/backups/databasus`. Its settings are made in its web interface, not in the
+repository. Its backups are encrypted with the key stored in
+`/srv/apps/databasus/data/secret.key`: keep a copy of it outside of the NAS, as
+the backups cannot be restored without it.
+
 ## Configure the backups
 
 The configuration of each user is stored in the repository, in

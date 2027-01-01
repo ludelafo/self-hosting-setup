@@ -11,6 +11,8 @@ networks:
   # it.
   traefik_beszel_network:
     name: traefik_beszel_network
+  traefik_databasus_network:
+    name: traefik_databasus_network
   traefik_dynacat_network:
     name: traefik_dynacat_network
   traefik_frankenphp_network:
@@ -284,6 +286,7 @@ services:
         gw_priority: 1
       traefik_socket_proxy_network:
       traefik_beszel_network:
+      traefik_databasus_network:
       traefik_dynacat_network:
       traefik_frankenphp_network:
       traefik_gatus_network:

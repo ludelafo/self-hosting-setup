@@ -19,6 +19,12 @@ endpoints:
     conditions:
       - "[STATUS] == 200"
 
+  - name: Databasus
+    url: https://databasus.m3w.ch
+    <<: *internal-defaults
+    conditions:
+      - "[STATUS] == 401"
+
   - name: Dynacat
     url: https://m3w.ch
     <<: *internal-defaults

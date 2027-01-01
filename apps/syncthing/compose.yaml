@@ -60,4 +60,4 @@ services:
       - dynacat.icon=sh:syncthing
       - dynacat.url=https://${SYNCTHING_FQDN}
       - dynacat.description=Continuous file synchronization program.
-      - dynacat.category=infrastructure
+      - dynacat.category=tools

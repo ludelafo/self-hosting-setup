@@ -141,7 +141,7 @@ from the labels of their container:
 - dynacat.icon=di:plantuml
 - dynacat.url=https://${PLANTUML_FQDN}
 - dynacat.description=Diagrams from plain text descriptions.
-- dynacat.category=infrastructure
+- dynacat.category=tools
 ```
 
 ## Monitor it

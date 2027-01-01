@@ -85,6 +85,11 @@
 
         - type: docker-containers
           sock-path: tcp://dynacat-socket-proxy:2375
+          title: Tools
+          category: tools
+
+        - type: docker-containers
+          sock-path: tcp://dynacat-socket-proxy:2375
           title: Infrastructure
           category: infrastructure
 
