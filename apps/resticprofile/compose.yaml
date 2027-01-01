@@ -42,3 +42,9 @@ services:
       - ${RESTICPROFILE_STORAGE_PATH}:/data/storage:ro
       - ${RESTICPROFILE_BACKUPS_PATH}:/data/backups
       - ${RESTICPROFILE_CACHE_PATH}:/data/cache
+    # The scheduler runs and the backups are scheduled. It does not check that
+    # the backups succeed.
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -x crond > /dev/null && grep -q resticprofile /etc/crontabs/root"]
+      start_period: 5s
+      interval: 120s

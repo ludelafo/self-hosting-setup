@@ -69,6 +69,10 @@ services:
       - 8080
     volumes:
       - ./config:/app/config:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/api/healthz"]
+      start_period: 5s
+      interval: 120s
     labels:
       ## Traefik
       - traefik.enable=true

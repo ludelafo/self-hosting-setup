@@ -20,6 +20,12 @@ services:
       - traefik_plantuml_network
     expose:
       - 8080
+    # Render a small diagram (`Bob -> Alice : hello`) as text, to check that the
+    # rendering works, not only the web server
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8080/txt/SyfFKj2rKt3CoKnELR1Io4ZDoSa70000"]
+      start_period: 30s
+      interval: 120s
     labels:
       ## Traefik
       - traefik.enable=true

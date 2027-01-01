@@ -21,6 +21,13 @@ services:
     volumes:
       - ${ADGUARD_HOME_CONFIG_PATH}:/opt/adguardhome/conf
       - ${ADGUARD_HOME_DATA_PATH}:/opt/adguardhome/work/data
+    # The login page is the only page of the web interface that answers without
+    # authentication. The port is the one set during the configuration of
+    # AdGuard Home (`http.address` in `AdGuardHome.yaml`).
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8053/login.html"]
+      start_period: 5s
+      interval: 120s
     labels:
       ## Dynacat
       - dynacat.name=AdGuard Home
