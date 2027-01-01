@@ -45,7 +45,7 @@ services:
 
   dynacat:
     container_name: ${DYNACAT_CONTAINER_NAME}
-    image: panonim/dynacat:3.0.4@sha256:a102e38710eeef7655eee08c980fb78418b310699138f4a3e47919f7c745faaa
+    image: panonim/dynacat:3.0.5@sha256:78eb663bd8e26cc52f78e605c3078c28a7801b65886aab62edcc58f3d1187857
     restart: unless-stopped
     user: ${DYNACAT_UID}:${DYNACAT_GID}
     read_only: true
