@@ -30,6 +30,10 @@ services:
     volumes:
       - ${NAVIDROME_CONFIG_PATH}:/config
       - ${NAVIDROME_MEDIA_PATH}:/media:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:4533/ping"]
+      start_period: 5s
+      interval: 120s
     labels:
       ## Traefik
       - traefik.enable=true

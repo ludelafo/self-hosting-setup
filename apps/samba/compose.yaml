@@ -50,8 +50,24 @@ services:
       - ./config:/config:ro
       - ${SAMBA_PRIVATE_SHARE_PATH}:/shares/private
       - ${SAMBA_PUBLIC_SHARE_PATH}:/shares/public
+    # Replaces the health check of the image (`smbclient -L \\localhost`), which
+    # lists the shares and resolves a name. This one connects to the IPC$ share
+    # of the local IP address as a guest, without any name resolution or
+    # listing. `$$` is a `$` escaped for Docker Compose.
     healthcheck:
-      disable: true
+      test:
+        [
+          "CMD",
+          "smbclient",
+          "//127.0.0.1/IPC$$",
+          "-N",
+          "-m",
+          "SMB3",
+          "-c",
+          "exit",
+        ]
+      start_period: 5s
+      interval: 120s
     labels:
       ## Dynacat
       - dynacat.name=Samba

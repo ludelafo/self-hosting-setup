@@ -96,12 +96,19 @@ services:
       # images digests to check for updates). `^` and `$` are added by the
       # proxy.
       - '-allowGET=(/v1\.[0-9]+)?/(version|containers/json|containers/[a-zA-Z0-9_.-]+/(json|stats|logs)|images/.+/json)'
+      # Health endpoint for the health check below, on `127.0.0.1:55555`: only
+      # reachable from inside the container, as it has no network
+      - -allowhealthcheck
       # Restart the proxy if the Docker socket breaks (e.g. Docker update)
       - -watchdoginterval=3600
       - -stoponwatchdog
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - beszel_socket_proxy:/run/socket-proxy
+    healthcheck:
+      test: ["CMD", "/healthcheck"]
+      start_period: 5s
+      interval: 120s
 
   beszel-agent:
     container_name: ${BESZEL_AGENT_CONTAINER_NAME}
