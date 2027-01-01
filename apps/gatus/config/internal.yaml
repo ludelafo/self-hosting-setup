@@ -25,6 +25,12 @@ endpoints:
     conditions:
       - "[STATUS] == 200"
 
+  - name: LanguageTool
+    url: https://languagetool.m3w.ch/v2/healthcheck
+    <<: *internal-defaults
+    conditions:
+      - "[STATUS] == 200"
+
   - name: Navidrome
     url: https://navidrome.m3w.ch
     <<: *internal-defaults

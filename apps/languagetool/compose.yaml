@@ -1,0 +1,52 @@
+networks:
+  traefik_languagetool_network:
+    external: true
+
+services:
+  languagetool:
+    container_name: ${LANGUAGETOOL_CONTAINER_NAME}
+    image: erikvl87/languagetool:6.8-dockerupdate-1@sha256:4010609d184061db012accb65526349cddc7c15166c150b8b6bf69e465ffd731
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      # The spell checker of some languages (e.g. German) extracts a native
+      # library in `/tmp` and loads it: it fails with the default `noexec`
+      - /tmp:exec
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # The Java heap (`Java_Xmx`), plus the native memory of Java and fastText
+    mem_limit: 2g
+    pids_limit: 256
+    environment:
+      - Java_Xms=256m
+      - Java_Xmx=1g
+    networks:
+      - traefik_languagetool_network
+    expose:
+      - 8010
+    # Check a small text, to check that the proofreading works, not only the web
+    # server
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "--data", "language=en-US&text=a simple test", "http://localhost:8010/v2/check"]
+      start_period: 30s
+      interval: 120s
+    labels:
+      ## Traefik
+      - traefik.enable=true
+      # Docker network
+      - traefik.docker.network=traefik_languagetool_network
+      # Router
+      - traefik.http.routers.${LANGUAGETOOL_CONTAINER_NAME}.entryPoints=websecure
+      - traefik.http.routers.${LANGUAGETOOL_CONTAINER_NAME}.rule=Host(`${LANGUAGETOOL_FQDN}`)
+      # Service
+      - traefik.http.services.${LANGUAGETOOL_CONTAINER_NAME}.loadbalancer.server.port=8010
+      ## Dynacat
+      - dynacat.name=LanguageTool
+      # https://github.com/Panonim/dynacat/blob/main/docs/docs/configuration.md#icons
+      - dynacat.icon=sh:languagetool
+      # LanguageTool has no web interface: its root page returns an error
+      - dynacat.url=https://${LANGUAGETOOL_FQDN}/v2/healthcheck
+      - dynacat.description=Grammar, style and spell checker.
+      - dynacat.category=infrastructure

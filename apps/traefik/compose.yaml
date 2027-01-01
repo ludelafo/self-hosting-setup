@@ -18,6 +18,9 @@ networks:
     internal: true
   traefik_gatus_network:
     name: traefik_gatus_network
+  traefik_languagetool_network:
+    name: traefik_languagetool_network
+    internal: true
   traefik_minecraft-server_network:
     name: traefik_minecraft-server_network
   traefik_navidrome_network:
@@ -284,6 +287,7 @@ services:
       traefik_dynacat_network:
       traefik_frankenphp_network:
       traefik_gatus_network:
+      traefik_languagetool_network:
       traefik_minecraft-server_network:
       traefik_navidrome_network:
       traefik_plantuml_network:

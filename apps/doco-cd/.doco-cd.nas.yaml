@@ -81,6 +81,14 @@ environment:
   GATUS_GID: "2002"
   GATUS_DATA_PATH: /srv/apps/gatus/data
 
+---
+# LanguageTool
+name: languagetool
+working_dir: apps/languagetool
+environment:
+  LANGUAGETOOL_FQDN: languagetool.m3w.ch
+  LANGUAGETOOL_CONTAINER_NAME: languagetool
+
 
 # ---
 # # Minecraft server
