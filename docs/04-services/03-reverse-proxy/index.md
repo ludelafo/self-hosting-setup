@@ -176,10 +176,10 @@ it with the `traefik.docker.network` label (see
 [Add an application](../../05-extending-the-setup/01-add-an-application-without-authentication/index.md#create-the-application)).
 
 The network of an application that does not need the outside (PlantUML,
-FrankenPHP, the web interface of WireGuard Easy) is `internal: true`: the
-application can answer Traefik, but cannot reach the internet. The others keep
-the access to the outside (to download artwork, check for updates, send
-notifications, reach Pocket ID by its domain name, etc.).
+LanguageTool, FrankenPHP, the web interface of WireGuard Easy) is
+`internal: true`: the application can answer Traefik, but cannot reach the
+internet. The others keep the access to the outside (to download artwork, check
+for updates, send notifications, reach Pocket ID by its domain name, etc.).
 
 Traefik itself reaches the outside (Let's Encrypt, its plugins, Pocket ID)
 through its own network, `traefik_network`, which is its default gateway.
