@@ -52,6 +52,7 @@ environment:
   BESZEL_SDA_DEVICE: /dev/disk/by-id/ata-WDC_WD2003FYYS-18W0B0_WD-WCAY00334366
   BESZEL_SDB_PATH: /srv/storage
   BESZEL_SDB_DEVICE: /dev/disk/by-id/ata-WDC_WUH721818ALE6L4_3FGALXET
+  BESZEL_GPU_DEVICE: /dev/dri
   # Docker socket proxy
   BESZEL_SOCKET_PROXY_CONTAINER_NAME: beszel-socket-proxy
   BESZEL_DOCKER_GID: "973"

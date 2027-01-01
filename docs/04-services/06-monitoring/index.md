@@ -135,7 +135,7 @@ disks (the NVMe SSD and the two hard disks). Each disk is also mounted in
 ```yaml
 beszel-agent:
   container_name: ${BESZEL_AGENT_CONTAINER_NAME}
-  image: henrygd/beszel-agent:0.21-alpine
+  image: henrygd/beszel-agent-intel:0.22.0
   restart: unless-stopped
   read_only: true
   tmpfs:
@@ -147,6 +147,8 @@ beszel-agent:
     - SYS_RAWIO
     # Read the S.M.A.R.T. data of the NVMe SSD
     - SYS_ADMIN
+    # Read the performance counters of the Intel iGPU
+    - PERFMON
   security_opt:
     - no-new-privileges:true
   mem_limit: 128m
@@ -156,6 +158,8 @@ beszel-agent:
     - ${BESZEL_NVME0_DEVICE}:/dev/nvme0
     - ${BESZEL_SDA_DEVICE}:/dev/sda
     - ${BESZEL_SDB_DEVICE}:/dev/sdb
+    # Intel iGPU to monitor
+    - ${BESZEL_GPU_DEVICE}:/dev/dri
   env_file:
     - beszel_agent.env
   secrets:
@@ -227,6 +231,7 @@ environment:
   BESZEL_NVME0_DEVICE: /dev/nvme0
   BESZEL_SDA_DEVICE: /dev/disk/nas/backups
   BESZEL_SDB_DEVICE: /dev/disk/nas/storage
+  BESZEL_GPU_DEVICE: /dev/dri
   BESZEL_AGENT_DATA_PATH: /srv/apps/beszel/beszel_agent_data
   BESZEL_SOCKET_PROXY_CONTAINER_NAME: beszel-socket-proxy
   BESZEL_DOCKER_GID: "973"
@@ -247,6 +252,15 @@ their model and serial number in the Git repository. Inside the container, they
 are always named `/dev/sda` (backups disk) and `/dev/sdb` (storage disk), like
 their `/extra-filesystems` mounts.
 
+The usage and power of the Intel iGPU are read with `intel_gpu_top`, which is
+included in the `beszel-agent-intel` image. It needs the devices of the iGPU
+(`/dev/dri`) and the `PERFMON` capability to read its performance counters. To
+check that it works, run it in the container:
+
+```sh
+docker exec -it beszel-agent intel_gpu_top -s 3000 -l
+```
+
 To add a server, add a new system in the hub, with the name and the IP address
 of the server. The hub gives the public key and the token of the agent: the key
 is stored in `beszel_agent.env` (`BESZEL_AGENT_KEY`), the token in the encrypted
@@ -254,10 +268,11 @@ secret file `beszel_agent.token.secret`, read by the agent with
 `BESZEL_AGENT_TOKEN_FILE`.
 
 To check, <https://beszel.m3w.ch> displays the NAS and the Raspberry Pi as up,
-with their disks.
+with their disks, and the NAS displays the charts of its iGPU.
 
 ??? info "Resources"
 
     - [Gatus](https://gatus.dev)
     - [Beszel](https://beszel.dev)
+    - [Beszel - GPU monitoring](https://beszel.dev/guide/gpu)
     - [Beszel - Notifications](https://beszel.dev/guide/notifications/)

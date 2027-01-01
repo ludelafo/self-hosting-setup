@@ -112,7 +112,7 @@ services:
 
   beszel-agent:
     container_name: ${BESZEL_AGENT_CONTAINER_NAME}
-    image: henrygd/beszel-agent:0.22.0-alpine@sha256:9664731258e15bc6f7b40d876b6326ae8dac638c028afca4575e898b9bde5bef
+    image: henrygd/beszel-agent-intel:0.22.0@sha256:97d3324f41c33c2804cd0182e1c474e21f4574c32f41e5533488d97ab4a6bf99
     restart: unless-stopped
     read_only: true
     tmpfs:
@@ -124,6 +124,8 @@ services:
       - SYS_RAWIO
       # Read the S.M.A.R.T. data of the NVMe SSD
       - SYS_ADMIN
+      # Read the performance counters of the Intel iGPU
+      - PERFMON
     security_opt:
       - no-new-privileges:true
     mem_limit: 128m
@@ -133,6 +135,8 @@ services:
       - ${BESZEL_NVME0_DEVICE}:/dev/nvme0
       - ${BESZEL_SDA_DEVICE}:/dev/sda
       - ${BESZEL_SDB_DEVICE}:/dev/sdb
+      # Intel iGPU to monitor
+      - ${BESZEL_GPU_DEVICE}:/dev/dri
     env_file:
       - beszel_agent.env
     secrets:
