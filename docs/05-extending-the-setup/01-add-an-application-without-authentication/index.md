@@ -28,11 +28,12 @@ apps/plantuml/
 
 When the application needs a configuration or secrets, they are stored next to
 the Compose file, in `<application>.env` and `<application>.secrets.env` files.
-The secrets file is encrypted before it is committed (see
-[Encrypt the secrets](../../04-services/01-configuration-management/index.md#encrypt-the-secrets)):
+The secrets file is encrypted (see the
+[SOPS and age cheat sheet](../../06-miscellaneous/05-sops-and-age-cheat-sheet/index.md)):
 
 ```bash
-sops encrypt --in-place apps/<application>/<application>.secrets.env
+# Create or edit the secrets file
+sops edit apps/<application>/<application>.secrets.env
 ```
 
 The Compose file follows a few rules, so the same file can be deployed on any
@@ -170,7 +171,7 @@ resticprofile, for each user, from their private directory
 
 !!! note
 
-    The data of the applications, in `/srv/apps/<application>`, is not backed up yet.
+    The data of the applications, in `/srv/apps/<application>`, is backed up twice a day. If the application uses a SQLite database, add it to the list of the databases to back up (see [Back up the applications](../../04-services/07-backups/index.md#back-up-the-applications)). Other databases (PostgreSQL, MySQL, etc.) need a backup of their own.
 
 ## Deploy it
 

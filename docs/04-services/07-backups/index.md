@@ -20,12 +20,13 @@ the private directory of the user, on the storage disk, to the backups disk:
 | `heaspery` | `/srv/storage/private/heaspery` | `/srv/backups/heaspery` |
 | `ludelafo` | `/srv/storage/private/ludelafo` | `/srv/backups/ludelafo` |
 
+At the same times, the instance of `debian`, the administrator of the server,
+backs up the data of the applications, in `/srv/apps`, to `/srv/backups/debian`
+(see [Back up the applications](#back-up-the-applications)).
+
 !!! note
 
-    The following backups are not set up yet:
-
-    - The data of the applications, in `/srv/apps`.
-    - A copy of the backups on the offsite server, outside of the home.
+    The copy of the backups on the offsite server, outside of the home, is not set up yet.
 
 The databases of the applications hosted outside of the home are backed up with
 [Databasus](https://databasus.com), at <https://databasus.m3w.ch>, in
@@ -91,15 +92,24 @@ The same Compose file is deployed once per user. The private directory of the
 user is mounted read-only, and the schedule is run by `crond` in the container.
 It runs as `root`, with only the capabilities it needs: read all the files of
 the user, whatever their permissions (`DAC_READ_SEARCH`), and start the backups
-from `crond` (`SETGID`, `SETUID`). The cache of restic is kept on disk
-(`RESTICPROFILE_CACHE_PATH`), for the repositories that are not local (e.g. a
-future remote copy), which would be downloaded again at every run otherwise:
+from `crond` (`SETGID`, `SETUID`). The cache of restic is kept
+on disk (`RESTICPROFILE_CACHE_PATH`), for the repositories that are not local
+(e.g. a future remote copy), which would be downloaded again at every run
+otherwise.
+
+The image is built by Doco-CD from the `Dockerfile` of the application, which
+adds `sqlite3` and the scripts to back up the databases to the image of
+resticprofile. The name of the host is fixed, as
+restic keeps the backups of each host separately: otherwise, each new container
+would be a new host, and its old backups would never be removed.
 
 ```yaml
 services:
   resticprofile:
     container_name: ${RESTICPROFILE_CONTAINER_NAME}
-    image: creativeprojects/resticprofile:0.35.0
+    hostname: ${RESTICPROFILE_CONTAINER_NAME}
+    build: .
+    pull_policy: build
     entrypoint: "/bin/ash"
     command:
       - "-c"
@@ -109,6 +119,7 @@ services:
     tmpfs:
       - /tmp
       - /etc/crontabs
+      - /data/databases:size=1g,mode=0700
     cap_drop:
       - ALL
     cap_add:
@@ -172,16 +183,90 @@ docker exec -it resticprofile-<user> \
   resticprofile --config /etc/resticprofile/profiles.yaml snapshots
 ```
 
-A backup is only useful if it can be restored. To restore the latest snapshot,
-restore it in the container, then copy it out:
+A backup is only useful if it can be restored. The files to back up are mounted
+read-only in the container: restic sends the restored files to the server as an
+archive, extracted there with their owner and permissions:
 
 ```bash
-# Restore the latest snapshot in the container
-docker exec -it resticprofile-<user> \
-  resticprofile --config /etc/resticprofile/profiles.yaml restore latest --target /tmp/restore
+# Restore the latest snapshot in the given directory
+mkdir restore
+docker exec resticprofile-<user> restic -r /data/backups dump latest /data/storage \
+  | sudo tar --extract --numeric-owner --strip-components 2 --directory restore
+```
 
-# Copy the restored files out of the container
-docker cp resticprofile-<user>:/tmp/restore ./restore
+## Back up the applications
+
+Most of the applications store their data in a SQLite database. Such a file must
+not be backed up while the application is running: it may change while restic
+reads it, and the backup would be corrupted. The `debian` instance of
+resticprofile makes the backup in three steps, with the scripts in
+`apps/resticprofile/scripts`:
+
+1. Copy the SQLite databases listed in `config/debian/profiles.yaml` with the
+   backup function of SQLite, which is safe while the application is running.
+   Each copy is checked. If a copy fails, no backup is made. The copies are not
+   encrypted: they are kept in memory (`/data/databases`, 1 GB at most), and
+   removed at the end.
+2. Back up the files of the applications and the copies with restic. The live
+   databases are excluded.
+3. Read the databases back from the new backup, and check that they are identical
+   to the copies.
+
+The result is reported to Gatus, which sends an alert if a step fails or if no
+backup is made. The applications are mounted read-only.
+
+The files of a new application are backed up without any configuration, but its
+SQLite databases must be added to the list (`run-before`), with their path in
+`/srv/apps`. Otherwise, they are backed up as normal files, and may be corrupted
+in the backup without any alert. To find the SQLite databases on the server:
+
+```bash
+sudo find /srv/apps -type f -size +0 -exec sh -c \
+  'head -c 15 "$1" | grep -q "SQLite format 3" && echo "$1"' _ {} \;
+```
+
+Not included: the PostgreSQL database of Databasus (only its encryption key is
+backed up), the data of Doco-CD, which comes from the Git repository, and the
+index of Syncthing, which is made again when it starts.
+
+### Restore an application
+
+For example, for Pocket ID:
+
+```bash
+# List the backups (replace `latest` below to restore an older one)
+docker exec resticprofile-debian restic -r /data/backups snapshots
+
+# Stop the application, and keep its current data aside
+docker stop pocket-id
+sudo mv /srv/apps/pocket-id /srv/apps/pocket-id.before-restore
+
+# Restore the files, then the databases
+docker exec resticprofile-debian restic -r /data/backups dump latest /data/storage/pocket-id \
+  | sudo tar --extract --numeric-owner --strip-components 2 --directory /srv/apps
+docker exec resticprofile-debian restic -r /data/backups dump latest /data/databases/pocket-id \
+  | sudo tar --extract --no-overwrite-dir --strip-components 2 --directory /srv/apps
+
+# Give the databases to the user of the application
+sudo chown --recursive 2007:2007 /srv/apps/pocket-id/data
+
+docker start pocket-id
+```
+
+The user of each application is listed in
+[Users of the applications](../../03-software/07-users-and-groups/index.md#users-of-the-applications).
+Syncthing runs as the user whose files it synchronizes. The applications that
+are not listed run as `root`: skip the `chown` command.
+
+Never put a database back in the current directory of the application: SQLite
+would apply the `-wal` file left by the previous database to the restored one,
+and corrupt it.
+
+Once the application works, remove the previous data, which would be backed up as
+well otherwise:
+
+```bash
+sudo rm --recursive /srv/apps/pocket-id.before-restore
 ```
 
 ??? info "Resources"

@@ -158,6 +158,17 @@ environment:
   QBITTORRENT_DOWNLOADS_PATH: /srv/storage/public
 
 ---
+# resticprofile (debian): the data of the applications
+name: resticprofile-debian
+working_dir: apps/resticprofile
+environment:
+  RESTICPROFILE_USER: debian
+  RESTICPROFILE_CONTAINER_NAME: resticprofile-debian
+  RESTICPROFILE_STORAGE_PATH: /srv/apps
+  RESTICPROFILE_BACKUPS_PATH: /srv/backups/debian
+  RESTICPROFILE_CACHE_PATH: /srv/apps/resticprofile-debian/cache
+
+---
 # resticprofile (ludelafo)
 name: resticprofile-ludelafo
 working_dir: apps/resticprofile

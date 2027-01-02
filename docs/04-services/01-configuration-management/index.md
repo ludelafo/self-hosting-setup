@@ -118,7 +118,7 @@ file, in the `apps/doco-cd` directory.
 
 !!! warning
 
-    After adding a key, re-encrypt all the secrets and commit them before installing Doco-CD on the new server: a server can only deploy the applications whose secrets are encrypted for its key, including Doco-CD itself.
+    After adding a key, re-encrypt all the secrets (see [Add or remove a key](../../06-miscellaneous/05-sops-and-age-cheat-sheet/index.md#add-or-remove-a-key)) and commit them before installing Doco-CD on the new server: a server can only deploy the applications whose secrets are encrypted for its key, including Doco-CD itself.
 
 ### Manage the secrets
 
@@ -134,42 +134,8 @@ The secrets are stored in two kinds of encrypted files:
   proxies of Traefik and Beszel allow. They are used for the applications that
   support `_FILE` variables.
 
-With `sops` and a personal key, from the root of the repository. The
-`SOPS_CONFIG` environment variable gives the path of `.sops.yaml` (it is already
-set in the development container):
-
-``` bash
-# Only outside of the development container
-export SOPS_CONFIG="$PWD/apps/doco-cd/.sops.yaml"
-
-# Encrypt a new secrets file in place (the keys come from .sops.yaml)
-sops encrypt --in-place apps/my-application/my-application.secrets.env
-
-# Edit an encrypted secrets file (opens the decrypted content in an editor)
-sops edit apps/my-application/my-application.secrets.env
-
-# Display the decrypted content
-sops decrypt apps/my-application/my-application.secrets.env
-
-# Create a secret file (one value, mounted as a Docker secret) from a value
-# typed in the terminal, without writing it unencrypted on the disk
-read -rs VALUE && printf '%s' "$VALUE" \
-  | sops encrypt --filename-override apps/my-application/my-application.my-secret.secret /dev/stdin \
-  > apps/my-application/my-application.my-secret.secret && unset VALUE
-
-# Edit or display a secret file, as the other secrets
-sops edit apps/my-application/my-application.my-secret.secret
-
-# Re-encrypt all the secrets after adding or removing a key in .sops.yaml
-sops updatekeys **/*.secrets.env **/*.secret
-```
-
-Before committing, check that no secrets file is left unencrypted (this command
-must not display anything):
-
-``` bash
-grep -L 'ENC\[' **/*.secrets.env **/*.secret
-```
+The commands to create, edit and check the secrets are listed in the
+[SOPS and age cheat sheet](../../06-miscellaneous/05-sops-and-age-cheat-sheet/index.md).
 
 Doco-CD detects the encrypted files by their content and decrypts them with the
 key of the server before each deployment. If a file cannot be decrypted (e.g. it
