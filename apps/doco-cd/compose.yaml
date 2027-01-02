@@ -21,6 +21,9 @@ services:
     read_only: true
     tmpfs:
       - /tmp
+      # Doco-CD creates a link to its data at the same path as on the host
+      # (`DOCO_CD_DATA_PATH`), which must be writable
+      - /srv
     cap_drop:
       - ALL
     cap_add:

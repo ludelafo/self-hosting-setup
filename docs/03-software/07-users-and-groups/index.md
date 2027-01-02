@@ -120,12 +120,14 @@ the whole server.
 | qBittorrent | `2008:100`  | `/srv/apps/qbittorrent/config` |
 | Minecraft   | `2009:2009` | none (not deployed)            |
 | Databasus   | `2010:2010` | `/srv/apps/databasus/data`     |
+| QobuzDLX    | `2011:100`  | `/srv/apps/qobuzdlx/config`    |
 
 The UID and GID of each application are set in the deployment configuration file
 of the server (e.g. `GATUS_UID` and `GATUS_GID`, see
 [Deployment configuration files](../../04-services/01-configuration-management/index.md#deployment-configuration-files)).
 qBittorrent has the `users` group as main group, and writes its downloads in the
-public share with the umask `002`: the users can move or delete them.
+public share with the umask `002`: the users can move or delete them. QobuzDLX
+does the same with a default ACL on its downloads directory.
 
 Syncthing is the exception: it synchronizes the files of a user, so it runs as
 this user (e.g. `ludelafo`, `1001:100`).

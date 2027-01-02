@@ -157,6 +157,19 @@ environment:
   QBITTORRENT_DOWNLOADS_PATH: /srv/storage/public
 
 ---
+# QobuzDLX
+name: qobuzdlx
+working_dir: apps/qobuzdlx
+environment:
+  QOBUZDLX_FQDN: qobuzdlx.m3w.ch
+  QOBUZDLX_CONTAINER_NAME: qobuzdlx
+  QOBUZDLX_UID: "2011"
+  QOBUZDLX_GID: "100"
+  QOBUZDLX_CONFIG_PATH: /srv/apps/qobuzdlx/config
+  QOBUZDLX_DOWNLOADS_PATH: /srv/storage/public/media/qobuz
+  OIDC_USER: ludelafo
+
+---
 # resticprofile (debian): the data of the applications
 name: resticprofile-debian
 working_dir: apps/resticprofile

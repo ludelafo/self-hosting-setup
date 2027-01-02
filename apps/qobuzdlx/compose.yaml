@@ -1,0 +1,53 @@
+networks:
+  traefik_qobuzdlx_network:
+    external: true
+
+services:
+  qobuzdlx:
+    container_name: ${QOBUZDLX_CONTAINER_NAME}
+    image: ghcr.io/l-at-nnes/qobuzdlx.web:1.4.5@sha256:235afdf3f0fc2d3ac4639ac2e44578831cb19cea9e5a8d78c467c5a10e1bd50e
+    restart: unless-stopped
+    user: ${QOBUZDLX_UID}:${QOBUZDLX_GID}
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    pids_limit: 256
+    environment:
+      # No password for the web interface: Traefik asks for the login (Pocket ID)
+      - ALLOW_OPEN=1
+    networks:
+      - traefik_qobuzdlx_network
+    expose:
+      - 8080
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/qobuzdlx", "--healthcheck"]
+      start_period: 10s
+      interval: 120s
+    volumes:
+      - ${QOBUZDLX_CONFIG_PATH}:/config
+      - ${QOBUZDLX_DOWNLOADS_PATH}:/downloads
+    labels:
+      ## Traefik
+      - traefik.enable=true
+      # Docker network
+      - traefik.docker.network=traefik_qobuzdlx_network
+      # Router
+      - traefik.http.routers.${QOBUZDLX_CONTAINER_NAME}.entryPoints=websecure
+      - traefik.http.routers.${QOBUZDLX_CONTAINER_NAME}.rule=Host(`${QOBUZDLX_FQDN}`)
+      # Service
+      - traefik.http.services.${QOBUZDLX_CONTAINER_NAME}.loadbalancer.server.port=8080
+      ## Pocket ID
+      # Only the owner of the Qobuz account can use it
+      - traefik.http.routers.${QOBUZDLX_CONTAINER_NAME}.middlewares=oidc-auth-${OIDC_USER}@file
+      ## Dynacat
+      - dynacat.name=QobuzDLX
+      # https://github.com/Panonim/dynacat/blob/main/docs/docs/configuration.md#icons
+      - dynacat.icon=di:qobuz
+      - dynacat.url=https://${QOBUZDLX_FQDN}
+      - dynacat.description=Qobuz downloader.
+      - dynacat.category=media

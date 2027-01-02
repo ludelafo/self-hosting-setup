@@ -34,6 +34,8 @@ networks:
     name: traefik_pocket-id_network
   traefik_qbittorrent_network:
     name: traefik_qbittorrent_network
+  traefik_qobuzdlx_network:
+    name: traefik_qobuzdlx_network
   traefik_syncthing-heaspery_network:
     name: traefik_syncthing-heaspery_network
   traefik_syncthing-ludelafo_network:
@@ -296,6 +298,7 @@ services:
       traefik_plantuml_network:
       traefik_pocket-id_network:
       traefik_qbittorrent_network:
+      traefik_qobuzdlx_network:
       traefik_syncthing-heaspery_network:
       traefik_syncthing-ludelafo_network:
       traefik_wg-easy_network:

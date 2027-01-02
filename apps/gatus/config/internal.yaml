@@ -61,6 +61,12 @@ endpoints:
     conditions:
       - "[STATUS] == 401"
 
+  - name: QobuzDLX
+    url: https://qobuzdlx.m3w.ch
+    <<: *internal-defaults
+    conditions:
+      - "[STATUS] == 401"
+
   - name: Raspberry Pi
     url: icmp://192.168.1.254
     <<: *internal-defaults

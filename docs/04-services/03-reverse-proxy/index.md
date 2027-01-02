@@ -164,8 +164,8 @@ Docker socket: it creates and deletes containers, so a proxy would not limit it.
 Each application has its own network, shared with Traefik only
 (`traefik_<application>_network`): the applications cannot reach each other,
 only Traefik can reach them. This matters because some applications rely on the
-authentication of Traefik and have none of their own (qBittorrent, Syncthing,
-see
+authentication of Traefik and have none of their own (qBittorrent, QobuzDLX,
+Syncthing, see
 [Add an application without OpenID Connect](../../05-extending-the-setup/03-add-an-application-without-openid-connect/index.md)):
 on a network shared by all the applications, any of them could reach them
 without logging in.
