@@ -53,15 +53,8 @@ sops edit apps/<application>/<application>.<name>.secret
 
 A new file contains an example: replace all of it.
 
-To generate a random value:
-
-```bash
-# Password
-openssl rand -base64 32
-
-# Token, with only letters and digits
-openssl rand -hex 32
-```
+To generate a password or a token, see the
+[Passwords cheat sheet](../06-passwords-cheat-sheet/index.md).
 
 ## Display a secret
 

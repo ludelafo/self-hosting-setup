@@ -35,15 +35,16 @@ Refer to the
 [SOPS and age cheat sheet](../../docs/06-miscellaneous/05-sops-and-age-cheat-sheet/index.md)
 to use SOPS. From the root of the repository, for a new user (e.g. `debian`):
 
-1. Generate a password for the restic repository and a token for Gatus:
+1. Generate a password for the restic repository and a token for Gatus (see the
+   [Passwords cheat sheet](../../docs/06-miscellaneous/06-passwords-cheat-sheet/index.md)):
 
    ```bash
    # Password. Keep a copy of it outside of the server: the backups cannot be
    # restored without it.
-   openssl rand -base64 32
+   pwgen --secure 32 1
 
    # Token
-   openssl rand -hex 32
+   pwgen --secure 64 1
    ```
 
 2. Save the password, alone in its file:

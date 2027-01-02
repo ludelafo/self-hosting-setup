@@ -98,7 +98,6 @@ endpoints:
       - "[STATUS] == 200"
 
 external-endpoints:
-  # curl -I -X POST -H "Authorization: Bearer ${GATUS_RESTICPROFILE_TOKEN}" "https://gatus.m3w.ch/api/v1/endpoints/internal_resticprofile-(ludelafo)/external?success=true|false[]&error={error}"
   - name: resticprofile (debian)
     group: Internal
     token: ${GATUS_RESTICPROFILE_DEBIAN_TOKEN}
