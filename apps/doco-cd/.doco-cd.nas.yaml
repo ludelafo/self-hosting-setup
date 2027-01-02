@@ -68,7 +68,6 @@ environment:
   DATABASUS_GID: "2010"
   DATABASUS_DATA_PATH: /srv/apps/databasus/data
   DATABASUS_BACKUPS_PATH: /srv/backups/databasus
-  OIDC_USER: ludelafo
 
 ---
 # Dynacat

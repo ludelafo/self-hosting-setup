@@ -54,8 +54,6 @@ services:
       - traefik.http.routers.${DATABASUS_CONTAINER_NAME}.rule=Host(`${DATABASUS_FQDN}`)
       # Service
       - traefik.http.services.${DATABASUS_CONTAINER_NAME}.loadbalancer.server.port=4005
-      ## Pocket ID
-      - traefik.http.routers.${DATABASUS_CONTAINER_NAME}.middlewares=oidc-auth-${OIDC_USER}@file
       ## Dynacat
       - dynacat.name=Databasus
       # https://github.com/Panonim/dynacat/blob/main/docs/docs/configuration.md#icons
