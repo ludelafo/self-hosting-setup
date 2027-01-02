@@ -5,7 +5,7 @@ networks:
 services:
   databasus:
     container_name: ${DATABASUS_CONTAINER_NAME}
-    image: databasus/databasus:v3.87.0@sha256:ac740ee7e6b90fa9c7237037132ed70c90b354a0291990027b8280ae00fce0e9
+    image: databasus/databasus:v3.88.0@sha256:899315a7f0ba46df294956c4a85ddb8efbeeac0c600647e26b80d6139cc659ad
     restart: unless-stopped
     # Starts as root to give its user the UID and GID below, then runs as this
     # user. It changes `/etc/passwd` to do so: the container cannot be
