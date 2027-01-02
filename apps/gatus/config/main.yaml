@@ -22,6 +22,7 @@ alerting:
       send-on-resolved: true
       failure-threshold: 2
       success-threshold: 1
+    minimum-reminder-interval: 24h
 
 ## Security
 # https://github.com/TwiN/gatus#security
