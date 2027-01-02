@@ -1,0 +1,45 @@
+# Overrides for unattended imports of Qobuz downloads.
+#
+# This file is applied on top of `config.yaml`:
+#
+#   docker compose run --rm beets --config /config/qobuz.yaml import /downloads/qobuz
+
+# https://beets.readthedocs.io/en/stable/reference/config.html#importer-options
+import:
+  copy: no
+  move: yes
+  resume: no
+  quiet: yes
+  # Leave the albums without a strong match in place to import them manually
+  quiet_fallback: skip
+  timid: no
+  duplicate_action: skip
+  bell: no
+
+# https://beets.readthedocs.io/en/stable/reference/config.html#autotagger-matching-options
+match:
+  strong_rec_thresh: 0.04
+  # Never apply a match automatically when the track lists are different (e.g.
+  # the download is incomplete)
+  max_rec:
+    missing_tracks: medium
+    unmatched_tracks: medium
+  # Qobuz only provides digital releases, ignore all the physical ones
+  preferred:
+    media: ["Digital Media"]
+  ignored_media:
+    - CD
+    - CD-R
+    - Enhanced CD
+    - HDCD
+    - SACD
+    - Hybrid SACD
+    - Vinyl
+    - 7" Vinyl
+    - 10" Vinyl
+    - 12" Vinyl
+    - Cassette
+    - DVD
+    - DVD-Audio
+    - DVD-Video
+    - Blu-ray

@@ -73,17 +73,6 @@
 2. Get your API key at <https://www.last.fm/api/account/create>.
 3. Set `LASTFM_API_KEY` in `beets.env`.
 
-#### Google
-
-1. Create an account at <https://console.cloud.google.com/>.
-2. Enable the Google Custom Search API at
-   <https://console.cloud.google.com/apis/library/customsearch.googleapis.com>.
-3. Create an API key at <https://console.cloud.google.com/apis/credentials>:
-   - Name: Beets
-   - Select API Restrictions: Custom Search API
-   - Application restrictions: None
-4. Set `GOOGLE_API_KEY` in `beets.env`.
-
 #### ListenBrainz
 
 1. Create an account at <https://listenbrainz.org/> (use your MusicBrainz
@@ -168,8 +157,23 @@ docker compose run --rm beets import -M /downloads/music/.to\ sort
 # If you want to run the import in pretend mode (dry-run), add the `--pretend` option
 docker compose run --rm beets import -M --pretend /downloads/music/.to\ sort
 
-# If you want to run the import process and disable one or more plugins, add the `--no-plugin` option followed by the plugin name
-docker compose run --rm beets import -M --no-plugin titlecase /downloads/music/.to\ sort
+# If you want to disable one or more plugins, add the `--disable-plugins` option followed by a comma-separated list of plugins (before the `import` command)
+docker compose run --rm beets --disable-plugins titlecase import -M /downloads/music/.to\ sort
+```
+
+#### Import Qobuz downloads without interaction
+
+The [`examples/qobuz.yaml`](./examples/qobuz.yaml) file overrides the main
+configuration to import digital releases only, without asking any questions.
+Copy it to the `config` directory next to `config.yaml`, then apply it on top of
+the main configuration with `--config`.
+
+The imported files are moved out of the source directory. Albums without a
+strong match are left in place, to be imported manually.
+
+```bash
+# Import the Qobuz downloads
+docker compose run --rm beets --config /config/qobuz.yaml import /downloads/qobuz
 ```
 
 ### Re-encode the FLAC library
@@ -266,9 +270,23 @@ docker compose run --rm beets bad
 ### Update the library
 
 ```bash
-# Update the library with new metadata
-docker compose run --rm beets update -M
+# Preview the metadata changes from MusicBrainz
+docker compose run --rm beets mbsync -M --pretend
+
+# Update the library with the latest metadata from MusicBrainz
+docker compose run --rm beets mbsync -M
 ```
+
+`mbsync` writes all the tags back to the files it changes.
+[Clean the FLAC library](#clean-the-flac-library) again afterwards.
+
+> [!WARNING]
+>
+> Do not use `beet update` on cleaned files. It replaces the metadata in the
+> Beets database with the tags found in the files, so everything that `clean`
+> removed from the files (barcode, catalog number, media, original year, etc.)
+> is also lost from the database. As the paths are built from these fields, the
+> files would then be renamed incorrectly by `beet move`.
 
 ### Write the library
 

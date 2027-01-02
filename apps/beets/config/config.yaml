@@ -5,7 +5,7 @@ library: /config/beets.db
 directory: /data
 create_backup_before_migrations: no
 pluginpath: /usr/local/lib/beets-plugins
-ignore: [
+ignore: &junk_files [
     ## Linux
     "*~",
 
@@ -58,13 +58,13 @@ asciify_paths: false
 art_filename: cover
 threaded: yes
 format_item:
-  $albumartist - $original_year - $album%if{$custom_reissue, [Reissue $year]}
+  $albumartist - $custom_original_year - $album%if{$custom_reissue, [Reissue $year]}
   [$format%if{$bitdepth && $custom_samplerate,
   $bitdepth-$custom_samplerate}%if{$custom_source,
   $custom_source}]%if{$catalognum, {$catalognum$},%if{$barcode,
   {$barcode$}}}/%if{$custom_multidisc,$custom_discnumber-}$track. $title
 format_album:
-  $albumartist - $original_year - $album%if{$custom_reissue, [Reissue
+  $albumartist - $custom_original_year - $album%if{$custom_reissue, [Reissue
   $year]}%if{$catalognum, {$catalognum$},%if{$barcode, {$barcode$}}}
 sort_item: $albumartist+ $album+ $original_year+ $disc+ $track+ $title+
 sort_album: $albumartist+ $album+ $original_year+ $disc+
@@ -80,30 +80,7 @@ sunique:
   keys: artist year title
   disambiguators: year label catalognum trackdisambig releasegroupdisambig
   bracket: "[]"
-clutter: [
-    ## Linux
-    "*~",
-
-    ## macOS
-    # General
-    ".DS_Store",
-
-    # Thumbnails
-    "._*",
-
-    ## Windows
-    # Windows thumbnail cache files
-    "Thumbs.db",
-    "Thumbs.db:encryptable",
-    "ehthumbs.db",
-    "ehthumbs_vista.db",
-
-    # Folder config file
-    "[Dd]esktop.ini",
-
-    # Windows shortcuts
-    "*.lnk",
-  ]
+clutter: *junk_files
 max_filename_length: 180
 va_name: "Various Artists"
 
@@ -159,18 +136,26 @@ match:
     unmatched_tracks: strong
 
 # https://beets.readthedocs.io/en/stable/reference/config.html#path-format-configuration
+# When an item belongs to an album, the album fields take precedence over the
+# item fields of the same name, so both must be defined (the item fields are
+# used for singletons).
 album_fields:
+  # Albums only have a `media` field when they were matched, so fall back to the
+  # media of the first item (e.g. for albums imported as-is).
   custom_source: |
+    media = db_obj.get('media') or (items[0].get('media') if items else '')
+
     if media == 'Digital Media':
       return 'WEB'
     elif media == 'Enhanced CD' or media == 'CD-R':
       return 'CD'
-    elif media == '':
-      return False
     else:
-      return media
+      return media or ''
 
-  custom_reissue: year != original_year
+  # The original year is unknown (0) for releases that were not matched
+  custom_original_year: original_year or year
+
+  custom_reissue: bool(original_year) and year != original_year
 
 item_fields:
   custom_album_type: |
@@ -197,15 +182,15 @@ item_fields:
       return 'WEB'
     elif media == 'Enhanced CD' or media == 'CD-R':
       return 'CD'
-    elif media == '':
-      return False
     else:
-      return media
+      return media or ''
 
   custom_samplerate: |
     return round(int(samplerate) / 1000, 1)
 
-  custom_reissue: year != original_year
+  custom_original_year: original_year or year
+
+  custom_reissue: bool(original_year) and year != original_year
 
   custom_convert_format: |
     from beets import config
@@ -232,14 +217,14 @@ item_fields:
 paths:
   default:
     $custom_album_type/$custom_album_type/$format/%bucket{$albumartist,alpha}/$albumartist/$albumartist
-    - $original_year - $album%if{$custom_reissue, [Reissue $year]}
+    - $custom_original_year - $album%if{$custom_reissue, [Reissue $year]}
     [$format%if{$bitdepth && $custom_samplerate,
     $bitdepth-$custom_samplerate}%if{$custom_source,
     $custom_source}]%if{$catalognum, {$catalognum$},%if{$barcode,
     {$barcode$}}}/%if{$custom_multidisc,$custom_discnumber-}$track. $title
   comp:
     $custom_album_type/$custom_album_type/$format/%bucket{$album,alpha}/$album
-    ($original_year)%if{$custom_reissue, [Reissue $year]} [$format%if{$bitdepth
+    ($custom_original_year)%if{$custom_reissue, [Reissue $year]} [$format%if{$bitdepth
     && $custom_samplerate, $bitdepth-$custom_samplerate}%if{$custom_source,
     $custom_source}]%if{$catalognum, {$catalognum$},%if{$barcode,
     {$barcode$}}}/%if{$custom_multidisc,$custom_discnumber-}$track. $title
@@ -305,7 +290,6 @@ plugins:
   # https://beets.readthedocs.io/en/stable/plugins/permissions.html
   - permissions
   # https://beets.readthedocs.io/en/stable/plugins/replaygain.html
-  # Vendored + patched, see plugins/replaygain.py (metaflac backend fix)
   - replaygain
   # https://beets.readthedocs.io/en/stable/plugins/spotify.html
   # - spotify
@@ -375,43 +359,19 @@ bucket:
     - Y
     - Z
     - "_"
+  # Only needed for the buckets that match more than their own character
   bucket_alpha_regex:
-    "0": ^0
-    "1": ^1
-    "2": ^2
-    "3": ^3
-    "4": ^4
-    "5": ^5
-    "6": ^6
-    "7": ^7
-    "8": ^8
-    "9": ^9
     "A": "^[AaÀÁÂÃÄÅàáâãäåÆæ]"
-    "B": "^[Bb]"
     "C": "^[CcÇç]"
     "D": "^[DdÐð]"
     "E": "^[EeÈÉÊËèéêë]"
-    "F": "^[Ff]"
-    "G": "^[Gg]"
-    "H": "^[Hh]"
     "I": "^[IiÌÍÎÏìíîï]"
-    "J": "^[Jj]"
-    "K": "^[Kk]"
-    "L": "^[Ll]"
-    "M": "^[Mm]"
     "N": "^[NnÑñ]"
     "O": "^[OoÒÓÔÕÖòóôõöØøŒœ]"
-    "P": "^[Pp]"
-    "Q": "^[Qq]"
-    "R": "^[Rr]"
     "S": "^[Ssß]"
     "T": "^[TtÞþ]"
     "U": "^[UuÙÚÛÜùúûü]"
-    "V": "^[Vv]"
-    "W": "^[Ww]"
-    "X": "^[Xx]"
     "Y": "^[YyÝýŸÿ]"
-    "Z": "^[Zz]"
     "_": "^."
 
 chroma:
@@ -428,7 +388,7 @@ clean:
     - --block-type=PADDING
     - --block-type=PICTURE
     - --block-type=SEEKTABLE
-  tags_to_keep:
+  tags_to_keep: &tags_to_keep
     - ACOUSTID_ID
     - ACOUSTID_FINGERPRINT
     - ALBUM
@@ -461,39 +421,7 @@ clean:
     - TOTALTRACKS
     - TRACKNUMBER
     - YEAR
-  opus_tags_to_keep:
-    - ACOUSTID_ID
-    - ACOUSTID_FINGERPRINT
-    - ALBUM
-    - ALBUMARTIST
-    - ARTIST
-    # - BPM
-    - COMPOSER
-    - DISCNUMBER
-    - DISCSUBTITLE
-    - FLAC_ARGUMENTS
-    - GENRE
-    # - INITIALKEY
-    # - LYRICS
-    - METAFLAC_ARGUMENTS
-    - MUSICBRAINZ_ALBUMARTISTID
-    - MUSICBRAINZ_ALBUMID
-    - MUSICBRAINZ_ARTISTID
-    - MUSICBRAINZ_RELEASEGROUPID
-    - MUSICBRAINZ_RELEASETRACKID
-    - MUSICBRAINZ_TRACKID
-    - MUSICBRAINZ_WORKID
-    - PERFORMER
-    - REPLAYGAIN_REFERENCE_LOUDNESS
-    - REPLAYGAIN_ALBUM_GAIN
-    - REPLAYGAIN_ALBUM_PEAK
-    - REPLAYGAIN_TRACK_GAIN
-    - REPLAYGAIN_TRACK_PEAK
-    - TITLE
-    - TOTALDISCS
-    - TOTALTRACKS
-    - TRACKNUMBER
-    - YEAR
+  opus_tags_to_keep: *tags_to_keep
 
 convert:
   auto: no
@@ -513,15 +441,14 @@ convert:
   paths:
     default:
       $custom_album_type/$custom_album_type/$custom_convert_format/%bucket{$albumartist,alpha}/$albumartist/$albumartist
-      - $original_year - $album%if{$custom_reissue, [Reissue $year]}
-      [$custom_convert_format $custom_convert_quality
-      $custom_source]%if{$catalognum, {$catalognum$},%if{$barcode,
+      - $custom_original_year - $album%if{$custom_reissue, [Reissue $year]}
+      [$custom_convert_format $custom_convert_quality%if{$custom_source,
+      $custom_source}]%if{$catalognum, {$catalognum$},%if{$barcode,
       {$barcode$}}}/%if{$custom_multidisc,$custom_discnumber-}$track. $title
     comp:
       $custom_album_type/$custom_album_type/$custom_convert_format/%bucket{$album,alpha}/$album
-      ($original_year)%if{$custom_reissue, [Reissue $year]}
-      [$format%if{$bitdepth && $custom_samplerate,
-      $bitdepth-$custom_samplerate}%if{$custom_source,
+      ($custom_original_year)%if{$custom_reissue, [Reissue $year]}
+      [$custom_convert_format $custom_convert_quality%if{$custom_source,
       $custom_source}]%if{$catalognum, {$catalognum$},%if{$barcode,
       {$barcode$}}}/%if{$custom_multidisc,$custom_discnumber-}$track. $title
 
@@ -593,7 +520,6 @@ fetchart:
   quality: 100
   deinterlace: yes
   fanarttv_key: ${FANARTTV_API_KEY}
-  google_key: ${GOOGLE_API_KEY}
   lastfm_key: ${LASTFM_API_KEY}
   store_source: yes
   sources:
@@ -602,11 +528,12 @@ fetchart:
     - spotify
     - albumart
     - fanarttv
-    - lastfm
     - itunes
     - amazon
     - wikipedia
-    - google
+    # All the other available sources. Last.fm must not be listed explicitly:
+    # without an API key, it is unavailable and the whole plugin fails to load.
+    - "*"
 
 filetote:
   extensions: .cue .log
@@ -627,14 +554,6 @@ getlrc:
   overwrite: no
   fallback_to_plain: yes
   fallback_to_plain_lrc: yes
-
-hook:
-  hooks:
-    - event: write
-      command: echo 'Processing "{item.path}"...'
-
-    - event: album_imported
-      command: echo 'Album "{album.path}" imported.'
 
 ihate:
   warn: ["albumtype:live"]
@@ -663,7 +582,6 @@ lyrics:
   auto: no
   fallback: ""
   force: no
-  google_ap_key: ${GOOGLE_API_KEY}
   # Default: [lrclib, genius, lrcmux, google]
   sources: [lrclib]
   synced: yes

@@ -30,8 +30,9 @@ RUN curl -fsSL "https://github.com/EvanPurkhiser/keyfinder-cli/archive/refs/tags
 
 FROM python:3.13-slim
 
-# docker compose build --build-arg BEETS_SOURCE="beets[autobpm,chroma,discogs,fetchart,lastgenre,lyrics,replaygain,tidal,titlecase] @ git+https://github.com/ludelafo/beets-fork.git@fix-replaygain-metaflac-backend-altering-input-files"
-ARG BEETS_VERSION=2.13.1
+# If you want to test a branch of the beets fork, you can build the image with the following command:
+# docker compose build --build-arg BEETS_SOURCE="beets[autobpm,chroma,discogs,fetchart,lastgenre,lyrics,replaygain,tidal,titlecase] @ git+https://github.com/ludelafo/beets-fork.git@<branch to test>"
+ARG BEETS_VERSION=2.15.0
 ARG BEETS_SOURCE="beets[autobpm,chroma,discogs,fetchart,lastgenre,lyrics,replaygain,tidal,titlecase]==${BEETS_VERSION}"
 ARG BEETS_UID=1000
 ARG BEETS_GID=1000
@@ -80,7 +81,6 @@ COPY plugins/encode.py /usr/local/lib/beets-plugins/encode.py
 COPY plugins/clean.py /usr/local/lib/beets-plugins/clean.py
 COPY plugins/cover.py /usr/local/lib/beets-plugins/cover.py
 COPY plugins/disambiginalbum.py /usr/local/lib/beets-plugins/disambiginalbum.py
-# COPY plugins/replaygain.py /usr/local/lib/beets-plugins/replaygain.py
 COPY plugins/tags.py /usr/local/lib/beets-plugins/tags.py
 RUN chmod +x /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/convert.sh

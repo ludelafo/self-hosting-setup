@@ -6,6 +6,7 @@ import os
 import subprocess
 
 from mutagen import MutagenError
+from mutagen.flac import FLAC
 from mutagen.id3 import ID3
 from mutagen.oggopus import OggOpus
 
@@ -186,16 +187,6 @@ class CleanPlugin(BeetsPlugin):
             text=True,
         )
 
-    def _get_tag(self, metaflac_command, tag, path):
-        result = self._run([metaflac_command, "--show-tag", tag, path])
-        line = result.stdout.strip()
-        if "=" in line:
-            return line.split("=", 1)[1]
-        return ""
-
-    def _set_tag(self, metaflac_command, tag, value, path):
-        self._run([metaflac_command, "--set-tag", f"{tag}={value}", path])
-
     def clean(self, item):
         path = syspath(item.path)
         if isinstance(path, bytes):
@@ -205,18 +196,30 @@ class CleanPlugin(BeetsPlugin):
         arguments = self.config["arguments"].get(list)
         tags_to_keep = self.config["tags_to_keep"].get(list)
 
-        tags_to_keep_map = {}
-        for tag in tags_to_keep:
-            content = self._get_tag(metaflac_command, tag, path)
-            if content:
-                tags_to_keep_map[tag] = content
+        try:
+            tags = FLAC(path).tags or {}
+        except MutagenError as exc:
+            self._log.error("failed to read tags from {}: {}", path, exc)
+            return
 
-        self._run([metaflac_command, "--remove-all-tags", path])
+        # A tag can have several values (e.g. one GENRE per genre), each of
+        # which has to be set separately.
+        set_tag_arguments = [
+            f"--set-tag={tag}={value}"
+            for tag in tags_to_keep
+            if tag in tags
+            for value in tags[tag]
+            if value
+        ]
 
-        for tag, content in tags_to_keep_map.items():
-            self._set_tag(metaflac_command, tag, content, path)
+        # Remove and set the tags in a single command, so that the file is
+        # never left without its tags if something fails.
+        result = self._run(
+            [metaflac_command, "--remove-all-tags", *set_tag_arguments, path]
+        )
 
-        result = self._run([metaflac_command, *arguments, path])
+        if result.returncode == 0:
+            result = self._run([metaflac_command, *arguments, path])
 
         if result.returncode != 0:
             self._log.error(

@@ -6,6 +6,8 @@ import os
 import re
 import subprocess
 
+from mediafile import MediaFile
+
 from beets import ui
 from beets.plugins import BeetsPlugin
 from beets.util import syspath
@@ -184,8 +186,12 @@ class EncodePlugin(BeetsPlugin):
 
             # The re-encode changes the file's size/bitrate on disk even
             # though the audio itself is unchanged (lossless); refresh the
-            # library's cached audio properties so they don't go stale.
-            item.read()
+            # library's cached audio properties so they don't go stale. Only
+            # these are read: the tags in the library may not be in the file
+            # yet (e.g. ReplayGain for albums imported as-is).
+            mediafile = MediaFile(path)
+            for field in item._media_fields - item._media_tag_fields:
+                item[field] = getattr(mediafile, field)
             item.store()
 
         if self.config["save_encode_arguments_in_tag"].get(bool):
