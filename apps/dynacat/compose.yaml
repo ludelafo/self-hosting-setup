@@ -89,4 +89,4 @@ services:
       - dynacat.icon=sh:dynacat
       - dynacat.url=https://${DYNACAT_FQDN}
       - dynacat.description=Dashboard to monitor and access your services.
-      - dynacat.category=infrastructure
+      - dynacat.category=tools

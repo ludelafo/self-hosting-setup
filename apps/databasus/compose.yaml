@@ -1,0 +1,63 @@
+networks:
+  traefik_databasus_network:
+    external: true
+
+services:
+  databasus:
+    container_name: ${DATABASUS_CONTAINER_NAME}
+    image: databasus/databasus:v3.87.0@sha256:ac740ee7e6b90fa9c7237037132ed70c90b354a0291990027b8280ae00fce0e9
+    restart: unless-stopped
+    # Starts as root to give its user the UID and GID below, then runs as this
+    # user. It changes `/etc/passwd` to do so: the container cannot be
+    # `read_only`.
+    cap_drop:
+      - ALL
+    cap_add:
+      # Give the data to its user
+      - CHOWN
+      # Access the data, which only its user can read
+      - DAC_OVERRIDE
+      # Switch to its user
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    pids_limit: 256
+    # Let its internal PostgreSQL database stop properly
+    stop_grace_period: 30s
+    environment:
+      - PUID=${DATABASUS_UID}
+      - PGID=${DATABASUS_GID}
+      - DATABASUS_URL=https://${DATABASUS_FQDN}
+      - IS_DISABLE_ANONYMOUS_TELEMETRY=true
+    networks:
+      - traefik_databasus_network
+    expose:
+      - 4005
+    volumes:
+      # Settings, internal database and encryption key (`secret.key`)
+      - ${DATABASUS_DATA_PATH}:/databasus-data
+      # Backups of the "Local storage"
+      - ${DATABASUS_BACKUPS_PATH}:/databasus-data/backups
+    healthcheck:
+      test: ["CMD", "databasus", "healthcheck"]
+      start_period: 60s
+      interval: 120s
+    labels:
+      ## Traefik
+      - traefik.enable=true
+      # Docker network
+      - traefik.docker.network=traefik_databasus_network
+      # Router
+      - traefik.http.routers.${DATABASUS_CONTAINER_NAME}.entryPoints=websecure
+      - traefik.http.routers.${DATABASUS_CONTAINER_NAME}.rule=Host(`${DATABASUS_FQDN}`)
+      # Service
+      - traefik.http.services.${DATABASUS_CONTAINER_NAME}.loadbalancer.server.port=4005
+      ## Dynacat
+      - dynacat.name=Databasus
+      # https://github.com/Panonim/dynacat/blob/main/docs/docs/configuration.md#icons
+      - dynacat.icon=sh:databasus
+      - dynacat.url=https://${DATABASUS_FQDN}
+      - dynacat.description=Databases backup tool.
+      - dynacat.category=infrastructure

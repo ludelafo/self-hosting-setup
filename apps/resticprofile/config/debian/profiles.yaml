@@ -1,0 +1,76 @@
+version: "1"
+
+default-gatus-authentication: &gatus-authentication
+  method: POST
+  headers:
+    - name: Authorization
+      value: "Bearer {{ .Env.GATUS_RESTICPROFILE_TOKEN }}"
+
+global:
+  scheduler: crond
+  restic-stale-lock-age: 2h
+  log: "-" # Redirect to stdout
+  min-memory: 100 # in MB
+
+default:
+  # The repository password is read by restic from the file given by the
+  # `RESTIC_PASSWORD_FILE` environment variable
+  # (`resticprofile.debian.restic-password.secret`)
+  lock: /tmp/resticprofile.lock
+  repository: local:/data/backups
+  initialize: true
+
+  retention:
+    after-backup: true
+    keep-hourly: 24
+    keep-daily: 7
+    keep-weekly: 4
+    keep-monthly: 12
+    keep-yearly: 1
+    prune: true
+
+  backup:
+    # 1. Copy the SQLite databases. The backup is not made if it fails. Add the
+    #    database of each new application here.
+    run-before: >-
+      /usr/local/bin/dump-databases.sh
+      beszel/beszel_data/auxiliary.db
+      beszel/beszel_data/data.db
+      gatus/data/gatus.db
+      navidrome/config/navidrome.db
+      pocket-id/data/pocket-id.db
+      wg-easy/config/wg-easy.db
+    # 2. Back up the files of the applications and the copies of the databases
+    source:
+      - /data/storage
+      - /data/databases
+    # The live databases: restic would read them while they are being written
+    exclude-file: /tmp/live-databases.exclude
+    exclude:
+      # Caches of restic
+      - /data/storage/resticprofile-*
+      # Deployed again from the Git repository
+      - /data/storage/doco-cd/data
+      # Live PostgreSQL database, which cannot be copied as files
+      - /data/storage/databasus/data/pgdata
+      # Index of the files of Syncthing (live databases), which it makes again
+      - /data/storage/syncthing-*/config/index-*
+    exclude-caches: true
+    one-file-system: true
+    # 3. Read the databases back from the backup and check them
+    run-after: "/usr/local/bin/verify-databases.sh"
+    # 4. Remove the copies, even if a step failed
+    run-finally: "rm -rf /data/databases/*"
+    schedule: "08,20:00:00"
+    schedule-permission: system
+    check-before: true
+
+    # The Gatus endpoint key is `<group>_<name>` of the external endpoint
+    # defined in `gatus/config/internal.yaml`
+    send-after:
+      - url: "https://gatus.m3w.ch/api/v1/endpoints/internal_resticprofile-(debian)/external?success=true"
+        <<: *gatus-authentication
+
+    send-after-fail:
+      - url: "https://gatus.m3w.ch/api/v1/endpoints/internal_resticprofile-(debian)/external?success=false&error=${ERROR}"
+        <<: *gatus-authentication

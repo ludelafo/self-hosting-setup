@@ -58,6 +58,18 @@ environment:
   BESZEL_DOCKER_GID: "973"
 
 ---
+# Databasus
+name: databasus
+working_dir: apps/databasus
+environment:
+  DATABASUS_FQDN: databasus.m3w.ch
+  DATABASUS_CONTAINER_NAME: databasus
+  DATABASUS_UID: "2010"
+  DATABASUS_GID: "2010"
+  DATABASUS_DATA_PATH: /srv/apps/databasus/data
+  DATABASUS_BACKUPS_PATH: /srv/backups/databasus
+
+---
 # Dynacat
 name: dynacat
 working_dir: apps/dynacat
@@ -143,6 +155,17 @@ environment:
   QBITTORRENT_GID: "100"
   QBITTORRENT_CONFIG_PATH: /srv/apps/qbittorrent/config
   QBITTORRENT_DOWNLOADS_PATH: /srv/storage/public
+
+---
+# resticprofile (debian): the data of the applications
+name: resticprofile-debian
+working_dir: apps/resticprofile
+environment:
+  RESTICPROFILE_USER: debian
+  RESTICPROFILE_CONTAINER_NAME: resticprofile-debian
+  RESTICPROFILE_STORAGE_PATH: /srv/apps
+  RESTICPROFILE_BACKUPS_PATH: /srv/backups/debian
+  RESTICPROFILE_CACHE_PATH: /srv/apps/resticprofile-debian/cache
 
 ---
 # resticprofile (ludelafo)

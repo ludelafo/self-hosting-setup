@@ -6,7 +6,12 @@ secrets:
 services:
   resticprofile:
     container_name: ${RESTICPROFILE_CONTAINER_NAME}
-    image: creativeprojects/resticprofile:0.35.0@sha256:760084b909483dd02597c65b4aa6a6ea75a20b2361845f8b8b78db07f5029917
+    # restic keeps the backups of each host separately: without a fixed name, each
+    # new container would be a new host, and its old backups would never be removed
+    hostname: ${RESTICPROFILE_CONTAINER_NAME}
+    # resticprofile, with `sqlite3` and the scripts to back up the databases
+    build: .
+    pull_policy: build
     entrypoint: "/bin/ash"
     command:
       - "-c"
@@ -16,10 +21,13 @@ services:
     tmpfs:
       - /tmp
       - /etc/crontabs
+      # Copies of the databases, in memory and only during the backup: they are not
+      # encrypted
+      - /data/databases:size=1g,mode=0700
     cap_drop:
       - ALL
     cap_add:
-      # Read the files of the user, whatever their permissions
+      # Read the files to back up, whatever their permissions
       - DAC_READ_SEARCH
       # Needed by crond to start the backups
       - SETGID

@@ -49,4 +49,4 @@ services:
       # LanguageTool has no web interface: its root page returns an error
       - dynacat.url=https://${LANGUAGETOOL_FQDN}/v2/healthcheck
       - dynacat.description=Grammar, style and spell checker.
-      - dynacat.category=infrastructure
+      - dynacat.category=tools

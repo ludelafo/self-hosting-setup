@@ -119,6 +119,7 @@ the whole server.
 | Pocket ID   | `2007:2007` | `/srv/apps/pocket-id/data`     |
 | qBittorrent | `2008:100`  | `/srv/apps/qbittorrent/config` |
 | Minecraft   | `2009:2009` | none (not deployed)            |
+| Databasus   | `2010:2010` | `/srv/apps/databasus/data`     |
 
 The UID and GID of each application are set in the deployment configuration file
 of the server (e.g. `GATUS_UID` and `GATUS_GID`, see
